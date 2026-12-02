@@ -256,18 +256,18 @@ $("productForm").onsubmit=async e=>{
  if(cover&&(!["image/png","image/jpeg","image/webp"].includes(cover.type)||cover.size>5*1024*1024)){$("sellerMsg").textContent="A capa deve ser PNG, JPG ou WEBP e ter até 5 MB.";return;}
  if(!editingProductId&&!file){$("sellerMsg").textContent="Seleciona o ficheiro digital do produto.";return;}
  const slug=title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+crypto.randomUUID().slice(0,8);
- const base=currentUser.id+"/"+crypto.randomUUID()+"/",paths=[];submit.disabled=true;submit.textContent="A guardar…";$("sellerMsg").textContent="A enviar os ficheiros privados…";
+ const base=currentUser.id+"/"+crypto.randomUUID()+"/",paths=[],coverPaths=[];submit.disabled=true;submit.textContent="A guardar…";$("sellerMsg").textContent="A enviar os ficheiros privados…";
  try{
   let deliveryPath=null,coverPath=null;
   if(file){deliveryPath=base+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const up=await sb.storage.from("bbr-products").upload(deliveryPath,file,{upsert:false,contentType:file.type||"application/octet-stream"});if(up.error)throw up.error;paths.push(deliveryPath);}
-  if(cover){coverPath=base+"cover-"+cover.name.replace(/[^a-zA-Z0-9._-]/g,"_");const up=await sb.storage.from("bbr-product-covers").upload(coverPath,cover,{upsert:false,contentType:cover.type});if(up.error)throw up.error;paths.push(coverPath);}
+  if(cover){coverPath=base+"cover-"+cover.name.replace(/[^a-zA-Z0-9._-]/g,"_");const up=await sb.storage.from("bbr-product-covers").upload(coverPath,cover,{upsert:false,contentType:cover.type});if(up.error)throw up.error;coverPaths.push(coverPath);}
   const payload={title,slug,description,product_type:$("pType").value,price_mzn:price,status:"pending",rejection_reason:null};
   if(deliveryPath)payload.delivery_path=deliveryPath;if(coverPath)payload.cover_path=coverPath;
   let result;
   if(editingProductId){result=await sb.from("products").update(payload).eq("id",editingProductId).eq("seller_id",currentUser.id);if(result.error)throw result.error;}
   else{result=await sb.from("products").insert({...payload,seller_id:currentUser.id,delivery_path:deliveryPath});if(result.error)throw result.error;}
   $("sellerMsg").textContent="Produto guardado e enviado para aprovação. Ainda não está publicado.";cancelProductEdit();await loadMyProducts();
- }catch(err){if(paths.length){const cleanup=await sb.storage.from("bbr-products").remove(paths);if(cleanup.error)console.warn("Ficheiros temporários não removidos:",cleanup.error.message);} $("sellerMsg").textContent=err?.message||"Não foi possível guardar o produto.";
+ }catch(err){if(paths.length){const cleanup=await sb.storage.from("bbr-products").remove(paths);if(cleanup.error)console.warn("Ficheiros temporários não removidos:",cleanup.error.message);}if(coverPaths.length){const cleanup=await sb.storage.from("bbr-product-covers").remove(coverPaths);if(cleanup.error)console.warn("Capas temporárias não removidas:",cleanup.error.message);} $("sellerMsg").textContent=err?.message||"Não foi possível guardar o produto.";
  }finally{submit.disabled=false;submit.textContent=editingProductId?"Guardar e reenviar para aprovação":"Enviar para aprovação";}
 };
 $("adminProductForm").onsubmit=async e=>{
@@ -276,14 +276,14 @@ $("adminProductForm").onsubmit=async e=>{
  if(!title||!description||!Number.isFinite(price)||price<0||!file){msg.textContent="Preenche os campos e seleciona o ficheiro digital.";return;}
  const ext=(file.name.split(".").pop()||"").toLowerCase();if(!["pdf","epub","zip"].includes(ext)||file.size===0||file.size>50*1024*1024){msg.textContent="Ficheiro inválido. Usa PDF, EPUB ou ZIP até 50 MB.";return;}
  if(cover&&(!["image/png","image/jpeg","image/webp"].includes(cover.type)||cover.size>5*1024*1024)){msg.textContent="A capa deve ser PNG, JPG ou WEBP até 5 MB.";return;}
- const base=currentUser.id+"/"+crypto.randomUUID()+"/",safe=x=>x.name.replace(/[^a-zA-Z0-9._-]/g,"_"),deliveryPath=base+safe(file),coverPath=cover?base+"cover-"+safe(cover):null,paths=[deliveryPath,...(coverPath?[coverPath]:[])];btn.disabled=true;btn.textContent="A criar…";msg.textContent="A enviar ficheiros…";
+ const base=currentUser.id+"/"+crypto.randomUUID()+"/",safe=x=>x.name.replace(/[^a-zA-Z0-9._-]/g,"_"),deliveryPath=base+safe(file),coverPath=cover?base+"cover-"+safe(cover):null;btn.disabled=true;btn.textContent="A criar…";msg.textContent="A enviar ficheiros…";
  try{
   let up=await sb.storage.from("bbr-products").upload(deliveryPath,file,{upsert:false,contentType:file.type||"application/octet-stream"});if(up.error)throw up.error;
   if(coverPath){up=await sb.storage.from("bbr-product-covers").upload(coverPath,cover,{upsert:false,contentType:cover.type});if(up.error)throw up.error;}
   const slug=title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+crypto.randomUUID().slice(0,8);
   const {error}=await sb.from("products").insert({seller_id:currentUser.id,title,slug,description,product_type:$("adminPType").value,price_mzn:price,delivery_path:deliveryPath,cover_path:coverPath,status:"pending"});if(error)throw error;
   msg.textContent="Produto criado e enviado para aprovação.";e.target.reset();await loadAdmin();
- }catch(err){await sb.storage.from("bbr-products").remove(paths);msg.textContent=err?.message||"Não foi possível criar o produto.";}
+ }catch(err){await sb.storage.from("bbr-products").remove([deliveryPath]);if(coverPath)await sb.storage.from("bbr-product-covers").remove([coverPath]);msg.textContent=err?.message||"Não foi possível criar o produto."; }
  finally{btn.disabled=false;btn.textContent="Criar produto";}
 };
 document.querySelectorAll(".side button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".side button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tabPanel").forEach(x=>x.classList.add("hidden"));$("tab-"+b.dataset.tab).classList.remove("hidden");});
