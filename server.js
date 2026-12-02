@@ -3,9 +3,21 @@
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
+const vm = require("node:vm");
 
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_DIR = path.resolve(__dirname, "public");
+
+// Fail fast if an inline browser script has a JavaScript syntax error.
+function validateInlineScripts() {
+  const html = fs.readFileSync(path.join(PUBLIC_DIR, "index.html"), "utf8");
+  const scripts = [...html.matchAll(/<script\\b(?![^>]*\\bsrc\\s*=)[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+  scripts.forEach((match, index) => {
+    new vm.Script(match[1], { filename: `public/index.html:inline-script-${index + 1}` });
+  });
+  console.log(`Validated ${scripts.length} inline browser script(s).`);
+}
+validateInlineScripts();
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
