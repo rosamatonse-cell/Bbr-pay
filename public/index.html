@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="description" content="Marketplace BBR Pay: ebooks, cursos, templates e produtos digitais."><link rel="manifest" href="/manifest.webmanifest">
 <title>BBR Pay — Marketplace Digital</title>
 <style>
 :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#142b45;background:#f6f9fc;--teal:#079b9b;--deep:#075e70;--ink:#142b45;--muted:#718096;--line:#e6edf2;--soft:#edf8f6;--shadow:0 14px 40px rgba(17,42,65,.07);--radius:20px}
@@ -93,7 +93,7 @@ footer{margin-top:55px;padding:32px 15px;border-top:1px solid #e9eef3;background
 </style>
 </head>
 <body>
-<header><a class="brand" href="/">BBR <span>Pay</span></a><div class="row"><span class="muted">BBR INDÚSTRIA</span><button id="accountBtn" class="light" title="Entrar ou abrir a tua conta">Entrar</button></div></header>
+<header><a class="brand" href="/">BBR <span>Pay</span></a><div class="row"><span class="muted">BBR INDÚSTRIA</span><button id="installAppBtn" class="plain hidden" type="button">Instalar app</button><button id="accountBtn" class="light" title="Entrar ou abrir a tua conta">Entrar</button></div></header>
 <main>
 <section id="home">
 <div class="hero"><div class="eyebrow">BBR INDÚSTRIA apresenta</div><h1>O teu espaço para produtos digitais.</h1><p>Descobre ebooks, cursos e ferramentas digitais. Compra com segurança e recebe acesso ao produto depois da confirmação do pagamento.</p><div class="row"><a class="btn" href="#catalog">Explorar produtos</a><button class="plain" id="sellerStart">Quero vender</button></div></div>
@@ -119,6 +119,34 @@ const SUPABASE_KEY="sb_publishable_ubzH7yrkzg8w9TI5TsI5Fw_PRnGswUM";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let currentUser=null,currentProfile=null,publicCatalog=[];
+let deferredInstallPrompt=null;
+const installAppButton=$("installAppBtn");
+window.addEventListener("beforeinstallprompt",event=>{
+ event.preventDefault();
+ deferredInstallPrompt=event;
+ installAppButton.classList.remove("hidden");
+});
+installAppButton.onclick=async()=>{
+ if(!deferredInstallPrompt)return;
+ installAppButton.disabled=true;
+ try{
+  await deferredInstallPrompt.prompt();
+  const choice=await deferredInstallPrompt.userChoice;
+  if(choice?.outcome==="accepted")installAppButton.classList.add("hidden");
+  deferredInstallPrompt=null;
+ }catch(error){
+  console.warn("Não foi possível abrir a instalação:",error);
+ }finally{
+  installAppButton.disabled=false;
+ }
+};
+window.addEventListener("appinstalled",()=>{
+ installAppButton.classList.add("hidden");
+ deferredInstallPrompt=null;
+});
+if("serviceWorker" in navigator && location.protocol==="https:"){
+ navigator.serviceWorker.register("/sw.js").catch(error=>console.warn("PWA indisponível:",error));
+}
 $("year").textContent=new Date().getFullYear();
 function show(id){["home","auth","workspace"].forEach(x=>$(x).classList.toggle("hidden",x!==id));}
 $("accountBtn").onclick=()=>show(currentUser?"workspace":"auth");$("cancelAuth").onclick=()=>show("home");$("sellerStart").onclick=()=>{if(!currentUser){show("auth");return;}if(currentProfile?.role==="buyer")$("sellerApplyWrap").scrollIntoView({behavior:"smooth",block:"center"});else if(currentProfile?.role==="seller")$("sellerArea").scrollIntoView({behavior:"smooth",block:"center"});};
