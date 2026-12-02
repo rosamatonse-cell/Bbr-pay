@@ -340,7 +340,7 @@ async function loadAdmin(){
  if(!isSupport){
   const [af,cm,rule]=await Promise.all([
    sb.from("affiliate_profiles").select("user_id,affiliate_code,status,created_at,profiles(full_name,email)").order("created_at",{ascending:false}),
-   sb.from("affiliate_commissions").select("id,affiliate_user_id,order_id,order_amount,rate_percent,commission_amount,status,created_at,profiles:profiles!affiliate_commissions_affiliate_user_id_fkey(full_name,email)").order("created_at",{ascending:false}).limit(100),
+   sb.from("affiliate_commissions").select("id,affiliate_user_id,order_id,order_amount,rate_percent,commission_amount,status,created_at").order("created_at",{ascending:false}).limit(100),
    sb.from("affiliate_commission_rules").select("rate_percent,enabled").eq("id",true).maybeSingle()
   ]);
   if(af.error||cm.error||rule.error){$("adminAffiliateList").textContent="Não foi possível carregar os dados de afiliados. Verifica as permissões da base de dados."; $("adminCommissionList").textContent="Dados indisponíveis."; }
