@@ -54,7 +54,7 @@ $("signupBtn").onclick=async()=>{const email=$("email").value.trim(),password=$(
 $("resendBtn").onclick=async()=>{const email=$("email").value.trim();if(!email){authMessage("Escreve primeiro o email usado no registo.","error");return;}const b=$("resendBtn");b.disabled=true;b.textContent="A enviar…";try{const {error}=await sb.auth.resend({type:"signup",email,options:{emailRedirectTo:window.location.origin}});authMessage(error?authError(error.message):"Se a conta precisar de confirmação, receberás uma nova mensagem. Verifica também o spam.",error?"error":"success");}catch(e){authMessage(authError(e.message),"error");}finally{b.disabled=false;b.textContent="Reenviar email de confirmação";}};
 $("logoutBtn").onclick=async()=>{await sb.auth.signOut();currentUser=null;currentProfile=null;show("home");};
 async function refreshSession(){const {data:{user}}=await sb.auth.getUser();currentUser=user;if(!user){show("auth");return;}const {data:profile,error:profileError}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();currentProfile=profile;if(profileError||!profile){show("auth");authMessage("Não foi possível carregar o perfil desta conta. Tenta novamente.","error");return;} $("welcome").textContent="Olá, "+(profile?.full_name||user.email);$("roleNotice").textContent="Tipo de conta: "+(profile?.role||"buyer")+".";
-$("buyerArea").classList.toggle("hidden",profile.role!=="buyer");$("sellerApplyWrap").classList.toggle("hidden",profile.role!=="buyer");$("sellerArea").classList.toggle("hidden",profile.role!=="seller");$("adminArea").classList.toggle("hidden",profile.role!=="admin"&&profile.role!=="support");if(profile.role==="admin"||profile.role==="support"){await loadAdmin();}if(profile.role==="seller"){await loadMyProducts();}await loadMyOrders();show("workspace");}
+$("buyerArea").classList.toggle("hidden",profile.role!=="buyer");$("sellerApplyWrap").classList.toggle("hidden",profile.role!=="buyer");$("sellerArea").classList.toggle("hidden",profile.role!=="seller");$("adminArea").classList.toggle("hidden",profile.role!=="admin"&&profile.role!=="support");if(profile.role==="admin"||profile.role==="support"){await loadAdmin();if(profile.role==="support"){document.querySelectorAll(".side [data-tab]").forEach(btn=>{btn.hidden=btn.dataset.tab!=="support";});document.querySelectorAll(".tabPanel").forEach(panel=>panel.classList.add("hidden"));$("tab-support").classList.remove("hidden");document.querySelectorAll(".side button").forEach(btn=>btn.classList.toggle("active",btn.dataset.tab==="support"));}}if(profile.role==="seller"){await loadMyProducts();}await loadMyOrders();show("workspace");}
 function renderCatalog(){
  const term=($("catalogSearch").value||"").trim().toLocaleLowerCase("pt");
  const category=$("catalogCategory").value;
@@ -71,13 +71,22 @@ async function loadCatalog(){
 $("catalogSearch").addEventListener("input",renderCatalog);
 $("catalogCategory").addEventListener("change",renderCatalog);
 async function loadMyOrders(){
-const {data}=await sb.from("orders").select("id,order_number,status,total_amount,currency,created_at,order_items(id,product_title,product_id,products(title,delivery_path),deliveries(id))").order("created_at",{ascending:false});
-if(!data?.length){$("myOrders").innerHTML='<p class="muted">Ainda não existem compras nesta conta.</p>';return;}
-$("myOrders").innerHTML=data.map(o=>'<div class="card"><b>'+esc(o.order_number)+'</b> · '+esc(o.status)+' · '+esc(o.total_amount)+' '+esc(o.currency)+(o.status==="paid"?(o.order_items||[]).map(i=>i.deliveries&&i.products?.delivery_path?'<p>'+esc(i.product_title)+' <button class="light" data-download="'+esc(i.products.delivery_path)+'">Descarregar produto</button></p>':'').join(""):'')+'</div>').join("");
-document.querySelectorAll("[data-download]").forEach(b=>b.onclick=async()=>{const {data,error}=await sb.storage.from("bbr-products").createSignedUrl(b.dataset.download,90);if(error){alert(error.message);return;}window.open(data.signedUrl,"_blank","noopener");});
+ const {data,error}=await sb.from("orders").select("id,order_number,status,total_amount,currency,created_at,order_items(id,product_title,products(title),deliveries(id))").order("created_at",{ascending:false});
+ if(error){$("myOrders").innerHTML='<p class="muted">Não foi possível carregar as compras.</p>';return;}
+ if(!data?.length){$("myOrders").innerHTML='<div class="empty-state">Ainda não existem compras nesta conta.</div>';return;}
+ $("myOrders").innerHTML=data.map(o=>'<div class="card" style="margin:10px 0"><b>'+esc(o.order_number)+'</b><p class="muted">'+new Date(o.created_at).toLocaleString("pt-MZ")+' · '+esc(o.status)+'</p><strong>'+Number(o.total_amount).toLocaleString("pt-MZ",{style:"currency",currency:o.currency||"MZN"})+'</strong>'+(o.order_items||[]).map(i=>'<div class="row" style="justify-content:space-between;margin-top:12px"><span>'+esc(i.product_title||i.products?.title||"Produto digital")+'</span>'+(o.status==="paid"&&i.deliveries?.length?'<button class="light" data-delivery="'+esc(i.deliveries[0].id)+'">Descarregar</button>':'')+'</div>').join("")+'</div>').join("");
+ document.querySelectorAll("[data-delivery]").forEach(btn=>btn.onclick=async()=>{
+  btn.disabled=true;btn.textContent="A preparar…";
+  try{
+   const {data:pathData,error:pathError}=await sb.rpc("get_my_delivery_path",{p_delivery_id:btn.dataset.delivery});
+   if(pathError||!pathData)throw pathError||new Error("Download indisponível.");
+   const {data:urlData,error:urlError}=await sb.storage.from("bbr-products").createSignedUrl(pathData,90);
+   if(urlError)throw urlError;
+   window.open(urlData.signedUrl,"_blank","noopener,noreferrer");btn.textContent="Descarregar";
+  }catch(err){alert(err.message||"Não foi possível preparar o download.");btn.textContent="Tentar novamente";}
+  finally{btn.disabled=false;}
+ });
 }
-$("sellerApplyForm").onsubmit=async e=>{e.preventDefault();const store_name=$("storeName").value.trim(),description=$("storeDescription").value.trim();if(!store_name){$("applyMsg").textContent="Indica o nome da tua loja.";return;}const {error}=await sb.from("seller_applications").insert({user_id:currentUser.id,store_name,description,status:"pending"});$("applyMsg").textContent=error?error.message:"Pedido enviado. A equipa BBR Pay irá analisar a tua candidatura.";if(!error)e.target.reset();};
-$("ticketForm").onsubmit=async e=>{e.preventDefault();const subject=$("ticketSubject").value.trim(),message=$("ticketMessage").value.trim();const {error}=await sb.from("support_tickets").insert({user_id:currentUser.id,subject,message});$("ticketMsg").textContent=error?error.message:"Pedido enviado ao suporte BBR Pay.";if(!error)e.target.reset();};
 async function loadMyProducts(){const {data}=await sb.from("products").select("title,status,created_at").eq("seller_id",currentUser.id).order("created_at",{ascending:false});$("sellerMsg").textContent=data?.length?data.map(p=>p.title+" — "+p.status).join(" | "):"Ainda não submeteste produtos.";}
 $("productForm").onsubmit=async e=>{
 e.preventDefault();const title=$("pTitle").value.trim(),file=$("pFile").files[0];
