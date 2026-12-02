@@ -99,14 +99,14 @@ footer{margin-top:55px;padding:32px 15px;border-top:1px solid #e9eef3;background
 <div class="hero"><div class="eyebrow">BBR INDÚSTRIA apresenta</div><h1>O teu espaço para produtos digitais.</h1><p>Descobre ebooks, cursos e ferramentas digitais. Compra com segurança e recebe acesso ao produto depois da confirmação do pagamento.</p><div class="row"><a class="btn" href="#catalog">Explorar produtos</a><button class="plain" id="sellerStart">Quero vender</button></div></div>
 <div class="notice section">As contas de cliente e vendedor estão disponíveis. As compras e os pagamentos continuam desativados enquanto concluímos a integração.</div><div class="section" id="catalog"><h2>Marketplace</h2><p class="muted">Produtos publicados e aprovados pela equipa BBR Pay.</p><div class="catalog-tools"><input id="catalogSearch" type="search" placeholder="Pesquisar produtos…"><select id="catalogCategory"><option value="all">Todas as categorias</option><option value="ebook">E-books</option><option value="course">Cursos</option><option value="template">Templates</option><option value="other">Outros</option></select><select id="catalogSort" aria-label="Ordenar produtos"><option value="newest">Mais recentes</option><option value="price-asc">Menor preço</option><option value="price-desc">Maior preço</option><option value="name">Nome A–Z</option></select></div><div id="publicProducts" class="grid"><div class="card">A carregar catálogo…</div></div></div>
 <div class="section grid"><div class="card"><span class="pill">01 · Descobre</span><h3>Escolhe um produto</h3><p>Explora conteúdos digitais de vários criadores.</p></div><div class="card"><span class="pill">02 · Compra</span><h3>Pagamento validado</h3><p>O sistema confirma a transação antes de alterar o estado da compra.</p></div><div class="card"><span class="pill">03 · Recebe</span><h3>Entrega digital</h3><p>O acesso é libertado após confirmação segura do pagamento.</p></div></div>
-<dialog id="productDialog" class="detail-dialog" aria-labelledby="detailTitle"><div class="row" style="justify-content:space-between"><span id="detailType" class="pill">Produto digital</span><button id="closeProductDialog" class="plain" type="button" aria-label="Fechar detalhes">Fechar</button></div><h2 id="detailTitle"></h2><p id="detailDescription"></p><div id="detailPrice" class="detail-price"></div><p class="muted">O checkout será disponibilizado quando a integração de pagamentos estiver validada.</p><button class="light" type="button" disabled>Compras em breve</button></dialog>
+<dialog id="productDialog" class="detail-dialog" aria-labelledby="detailTitle"><div class="row" style="justify-content:space-between"><span id="detailType" class="pill">Produto digital</span><button id="closeProductDialog" class="plain" type="button" aria-label="Fechar detalhes">Fechar</button></div><h2 id="detailTitle"></h2><img id="detailCover" class="hidden" alt="Capa do produto" style="width:100%;max-height:260px;object-fit:contain;border-radius:12px"><p id="detailDescription"></p><div id="detailPrice" class="detail-price"></div><p class="muted">O checkout será disponibilizado quando a integração de pagamentos estiver validada.</p><button class="light" type="button" disabled>Compras em breve</button></dialog>
 </section>
 <section id="auth" class="hidden section"><div class="auth-layout"><div class="auth-aside"><div><div class="eyebrow" style="color:#bdebe4">A tua conta BBR</div><h2>Compra e vende produtos digitais num só lugar.</h2><p>Cria uma conta gratuita para acompanhar as tuas compras, publicar produtos e falar com o suporte.</p></div><div>BBR INDÚSTRIA · BBR Pay</div></div><div class="panel form-panel"><h2>Bem-vindo à BBR Pay</h2><p class="muted">Entra na tua conta ou cria uma nova em poucos passos.</p><label for="phone">Número de celular</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="+258 84 123 4567"><label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="Pelo menos 8 caracteres"><div class="row"><button id="loginBtn" type="button">Entrar</button><button id="signupBtn" class="light" type="button">Criar conta grátis</button></div><div id="authMsg" class="auth-message" role="status" aria-live="polite">Entra ou cria a tua conta usando apenas o número de celular e a palavra-passe.</div></div></div></section>
 <section id="workspace" class="hidden section"><div class="row" style="justify-content:space-between"><div><div class="eyebrow">Área pessoal</div><h2 id="welcome">A tua conta</h2></div><button id="logoutBtn" class="plain">Terminar sessão</button></div><div id="roleNotice" class="notice">A carregar permissões…</div>
 <div id="buyerArea" class="panel section hidden"><h3>As minhas compras</h3><p class="muted">As compras e entregas digitais aparecerão aqui depois da ativação dos pagamentos.</p><div id="myOrders"></div><div id="sellerApplyWrap" class="section"><h3>Queres vender?</h3><form id="sellerApplyForm" class="form"><label>Nome da tua loja</label><input id="storeName" required maxlength="100"><label>O que pretendes vender?</label><textarea id="storeDescription" rows="3"></textarea><button>Solicitar conta de vendedor</button></form><p id="applyMsg" class="muted"></p></div><div class="section"><h3>Precisas de ajuda?</h3><form id="ticketForm" class="form"><label>Assunto</label><input id="ticketSubject" required><label>Mensagem</label><textarea id="ticketMessage" required rows="3"></textarea><button class="light">Enviar pedido de suporte</button></form><p id="ticketMsg" class="muted"></p></div></div>
-<div id="sellerArea" class="panel section hidden"><h3>Área do vendedor</h3><p class="muted">Submete produtos digitais para análise. Os ficheiros ficam privados até à aprovação e venda.</p><form id="productForm" class="form"><label>Nome do produto</label><input id="pTitle" required maxlength="120"><label>Descrição</label><textarea id="pDescription" required rows="3"></textarea><label>Tipo</label><select id="pType"><option value="ebook">Ebook</option><option value="course">Curso</option><option value="template">Template</option><option value="other">Outro</option></select><label>Preço em MZN</label><input id="pPrice" type="number" min="0" step="0.01" required><label>Ficheiro digital (PDF, EPUB, ZIP ou imagem; máximo 50 MB)</label><input id="pFile" type="file" accept=".pdf,.epub,.zip,image/png,image/jpeg" required><button>Enviar para aprovação</button></form><p id="sellerMsg" class="muted"></p><h3 class="section">Os meus produtos</h3><div id="sellerProducts" class="seller-product-list"><div class="empty-state">A carregar produtos…</div></div></div>
+<div id="sellerArea" class="panel section hidden"><h3>Área do vendedor</h3><p class="muted">Submete produtos digitais para análise. Os ficheiros ficam privados até à aprovação e venda.</p><form id="productForm" class="form"><label for="pTitle">Nome do produto</label><input id="pTitle" required maxlength="120"><label for="pDescription">Descrição completa</label><textarea id="pDescription" required rows="4" maxlength="5000"></textarea><label for="pType">Categoria</label><select id="pType"><option value="ebook">E-book</option><option value="course">Curso</option><option value="template">Template</option><option value="other">Outro</option></select><label for="pPrice">Preço em MZN</label><input id="pPrice" type="number" min="0" step="0.01" required><label for="pCover">Capa / imagem do produto (opcional)</label><input id="pCover" type="file" accept="image/png,image/jpeg,image/webp"><label for="pFile">Ficheiro digital (PDF, EPUB, ZIP; máximo 50 MB)</label><input id="pFile" type="file" accept=".pdf,.epub,.zip" ><p class="muted">Podes guardar como rascunho sem ficheiro ou enviar para aprovação com o ficheiro digital.</p><div class="row"><button type="submit" id="sellerProductSubmit">Enviar para aprovação</button><button type="button" class="light hidden" id="cancelProductEdit">Cancelar edição</button></div></form><p id="sellerMsg" class="muted"></p><h3 class="section">Os meus produtos</h3><div class="row" style="justify-content:space-between;align-items:center"><h3 class="section">Os meus produtos</h3><select id="myProductFilter" aria-label="Filtrar os meus produtos"><option value="all">Todos</option><option value="draft">Rascunhos</option><option value="pending">Em análise</option><option value="revision_required">Revisão solicitada</option><option value="approved">Publicados</option><option value="rejected">Rejeitados</option></select></div><div id="sellerProducts" class="seller-product-list"><div class="empty-state">A carregar produtos…</div></div></div>
 <div id="adminArea" class="hidden section"><div class="dashboard"><aside class="side"><button class="active" data-tab="overview">Visão geral</button><button data-tab="products">Produtos</button><button data-tab="orders">Compras</button><button data-tab="sellers">Vendedores</button><button data-tab="support">Suporte</button><button data-tab="audit">Auditoria</button></aside><div><div id="tab-overview" class="tabPanel"><h2>Dashboard de ADM</h2><div class="stats"><div class="stat"><span class="muted">Produtos</span><b id="sProducts">—</b></div><div class="stat"><span class="muted">Pendentes</span><b id="sPending">—</b></div><div class="stat"><span class="muted">Compras</span><b id="sOrders">—</b></div><div class="stat"><span class="muted">Vendedores</span><b id="sSellers">—</b></div></div><div class="panel section"><h3>Centro de administração</h3><p class="muted">Analisa produtos, acompanha compras e gere pedidos de vendedores. Pagamentos e entregas só serão ativados após validar a documentação oficial do Pagar.co.mz.</p></div></div>
-<div id="tab-products" class="tabPanel hidden"><h2>Produtos</h2><div class="panel section"><h3>Criar produto na loja BBR Pay</h3><p class="muted">O produto será enviado para análise e só ficará público depois da aprovação. Pagamentos continuam desativados.</p><form id="adminProductForm" class="form"><label for="adminPTitle">Nome do produto</label><input id="adminPTitle" required maxlength="120"><label for="adminPDescription">Descrição</label><textarea id="adminPDescription" required rows="3"></textarea><label for="adminPType">Categoria</label><select id="adminPType"><option value="ebook">E-book</option><option value="course">Curso</option><option value="template">Template</option><option value="other">Outro</option></select><label for="adminPPrice">Preço em MZN</label><input id="adminPPrice" type="number" min="0" step="0.01" required><label for="adminPFile">Ficheiro digital (PDF, EPUB, ZIP, PNG ou JPG; máximo 50 MB)</label><input id="adminPFile" type="file" accept=".pdf,.epub,.zip,image/png,image/jpeg" required><button id="adminProductSubmit" type="submit">Criar produto</button><p id="adminProductMsg" class="muted" role="status"></p></form></div><h3>Produtos existentes</h3><div id="adminProducts" class="panel tablewrap">A carregar…</div></div>
+<div id="tab-products" class="tabPanel hidden"><h2>Produtos</h2><div class="panel section"><h3>Criar produto na loja BBR Pay</h3><p class="muted">O produto será enviado para análise e só ficará público depois da aprovação. Pagamentos continuam desativados.</p><form id="adminProductForm" class="form"><label for="adminPTitle">Nome do produto</label><input id="adminPTitle" required maxlength="120"><label for="adminPDescription">Descrição</label><textarea id="adminPDescription" required rows="3"></textarea><label for="adminPType">Categoria</label><select id="adminPType"><option value="ebook">E-book</option><option value="course">Curso</option><option value="template">Template</option><option value="other">Outro</option></select><label for="adminPPrice">Preço em MZN</label><input id="adminPPrice" type="number" min="0" step="0.01" required><label for="adminPCover">Capa / imagem (opcional)</label><input id="adminPCover" type="file" accept="image/png,image/jpeg,image/webp"><label for="adminPFile">Ficheiro digital (PDF, EPUB ou ZIP; máximo 50 MB)</label><input id="adminPFile" type="file" accept=".pdf,.epub,.zip"><button id="adminProductSubmit" type="submit">Criar produto</button><p id="adminProductMsg" class="muted" role="status"></p></form></div><h3>Produtos existentes</h3><div id="adminProducts" class="panel tablewrap">A carregar…</div></div>
 <div id="tab-orders" class="tabPanel hidden"><h2>Compras</h2><div id="adminOrders" class="panel tablewrap">A carregar…</div></div>
 <div id="tab-sellers" class="tabPanel hidden"><h2>Pedidos de vendedor</h2><div id="adminSellers" class="panel tablewrap">A carregar…</div></div>
 <div id="tab-support" class="tabPanel hidden"><h2>Suporte</h2><div id="adminSupport" class="panel tablewrap">A carregar…</div></div><div id="tab-audit" class="tabPanel hidden"><h2>Registo de atividades</h2><div id="adminAudit" class="panel tablewrap">A carregar…</div></div></div></div></div>
@@ -167,13 +167,13 @@ function renderCatalog(){
  rows.sort((a,b)=>sort==="price-asc"?Number(a.price_mzn)-Number(b.price_mzn):sort==="price-desc"?Number(b.price_mzn)-Number(a.price_mzn):sort==="name"?String(a.title).localeCompare(String(b.title),"pt"):new Date(b.created_at)-new Date(a.created_at));
  const root=$("publicProducts");
  if(!rows.length){root.innerHTML='<div class="empty-state">Não encontrámos produtos com esses filtros.</div>';return;}
- root.innerHTML=rows.map(p=>'<article class="card product-card"><span class="pill">'+esc(({ebook:"E-book",course:"Curso",template:"Template",other:"Outro"})[p.product_type]||p.product_type)+'</span><h3>'+esc(p.title)+'</h3><p>'+esc(p.description)+'</p><div class="bottom"><strong>'+Number(p.price_mzn).toLocaleString("pt-MZ",{style:"currency",currency:"MZN"})+'</strong><button class="light" type="button" data-view-product="'+esc(p.id)+'">Ver detalhes</button></div></article>').join("");
+ root.innerHTML=rows.map(p=>'<article class="card product-card">'+(p.cover_url?'<img src="'+esc(p.cover_url)+'" alt="Capa de '+esc(p.title)+'" style="width:100%;height:170px;object-fit:cover;border-radius:12px">':'')+'<span class="pill">'+esc(({ebook:"E-book",course:"Curso",template:"Template",other:"Outro"})[p.product_type]||p.product_type)+'</span><h3>'+esc(p.title)+'</h3><p>'+esc(p.description)+'</p><div class="bottom"><strong>'+Number(p.price_mzn).toLocaleString("pt-MZ",{style:"currency",currency:"MZN"})+'</strong><button class="light" type="button" data-view-product="'+esc(p.id)+'">Ver detalhes</button></div></article>').join("");
  document.querySelectorAll("[data-view-product]").forEach(btn=>btn.onclick=()=>openProductDetails(btn.dataset.viewProduct));
 }
 function openProductDetails(id){
  const product=publicCatalog.find(item=>item.id===id);if(!product)return;
  $("detailType").textContent=({ebook:"E-book",course:"Curso",template:"Template",other:"Produto digital"})[product.product_type]||"Produto digital";
- $("detailTitle").textContent=product.title;
+ $("detailTitle").textContent=product.title;$("detailCover").src=product.cover_url||"";$("detailCover").classList.toggle("hidden",!product.cover_url);
  $("detailDescription").textContent=product.description||"Sem descrição disponível.";
  $("detailPrice").textContent=Number(product.price_mzn).toLocaleString("pt-MZ",{style:"currency",currency:"MZN"});
  $("productDialog").showModal();
@@ -181,9 +181,9 @@ function openProductDetails(id){
 $("closeProductDialog").onclick=()=>$("productDialog").close();
 $("productDialog").addEventListener("click",event=>{if(event.target===$("productDialog"))$("productDialog").close();});
 async function loadCatalog(){
- const {data,error}=await sb.from("products").select("id,title,description,product_type,price_mzn,created_at").eq("status","approved").order("created_at",{ascending:false});
+ const {data,error}=await sb.from("products").select("id,title,description,product_type,price_mzn,cover_path,created_at").eq("status","approved").order("created_at",{ascending:false});
  const root=$("publicProducts");if(error){root.innerHTML='<div class="empty-state">Não foi possível carregar o catálogo.</div>';return;}
- publicCatalog=data||[];renderCatalog();
+ publicCatalog=data||[];await Promise.all(publicCatalog.map(async p=>{if(p.cover_path){const {data:signed}=await sb.storage.from("bbr-products").createSignedUrl(p.cover_path,3600);p.cover_url=signed?.signedUrl||null;}}));renderCatalog();
 }
 $("catalogSearch").addEventListener("input",renderCatalog);
 $("catalogCategory").addEventListener("change",renderCatalog);
@@ -225,51 +225,67 @@ $("ticketForm").onsubmit=async e=>{
  if(!error)e.target.reset();
 };
 async function loadMyProducts(){
- const {data,error}=await sb.from("products").select("id,title,status,price_mzn,created_at,rejection_reason").eq("seller_id",currentUser.id).order("created_at",{ascending:false});
- const root=$("sellerProducts");
- if(error){root.innerHTML='<div class="empty-state">Não foi possível carregar os teus produtos.</div>';return;}
- if(!data?.length){root.innerHTML='<div class="empty-state">Ainda não submeteste produtos.</div>';return;}
- const labels={pending:"Em análise",approved:"Publicado",rejected:"Rejeitado",revision_required:"Revisão solicitada"};
- root.innerHTML=data.map(p=>'<div class="seller-product-row"><div><b>'+esc(p.title)+'</b><small>'+Number(p.price_mzn).toLocaleString("pt-MZ")+' MZN · '+new Date(p.created_at).toLocaleDateString("pt-MZ")+'</small>'+(p.rejection_reason?'<small>Nota: '+esc(p.rejection_reason)+'</small>':'')+'</div><span class="status-pill '+esc(p.status)+'">'+esc(labels[p.status]||p.status)+'</span></div>').join("");
- $("sellerMsg").textContent=data.length+" produto(s) no teu painel.";
+ const {data,error}=await sb.from("products").select("id,title,description,product_type,price_mzn,status,created_at,rejection_reason,delivery_path,cover_path").eq("seller_id",currentUser.id).order("created_at",{ascending:false});
+ const root=$("sellerProducts");if(error){root.innerHTML='<div class="empty-state">Não foi possível carregar os teus produtos.</div>';return;}
+ const filter=$("myProductFilter")?.value||"all",rows=(data||[]).filter(p=>filter==="all"||p.status===filter);
+ if(!rows.length){root.innerHTML='<div class="empty-state">Não existem produtos neste filtro.</div>';return;}
+ const labels={draft:"Rascunho",pending:"Em análise",approved:"Publicado",rejected:"Rejeitado",revision_required:"Revisão solicitada",archived:"Arquivado"};
+ root.innerHTML=rows.map(p=>'<div class="seller-product-row"><div><b>'+esc(p.title)+'</b><small>'+esc(({ebook:"E-book",course:"Curso",template:"Template",other:"Outro"})[p.product_type]||p.product_type)+' · '+Number(p.price_mzn).toLocaleString("pt-MZ")+' MZN</small><small>'+new Date(p.created_at).toLocaleDateString("pt-MZ")+' · '+esc(labels[p.status]||p.status)+'</small>'+(p.rejection_reason?'<small>Nota: '+esc(p.rejection_reason)+'</small>':'')+'</div><div class="row"><span class="status-pill '+esc(p.status)+'">'+esc(labels[p.status]||p.status)+'</span>'+(["draft","revision_required"].includes(p.status)?'<button type="button" class="light" data-edit-product="'+esc(p.id)+'">Editar</button>':'')+'</div></div>').join("");
+ root.querySelectorAll("[data-edit-product]").forEach(btn=>btn.onclick=()=>startProductEdit(btn.dataset.editProduct,data));
+ $("sellerMsg").textContent=(data||[]).length+" produto(s) no teu painel.";
 }
+let editingProductId=null;
+function startProductEdit(id,rows){
+ const p=rows.find(x=>x.id===id);if(!p)return;editingProductId=id;
+ $("pTitle").value=p.title;$("pDescription").value=p.description||"";$("pType").value=p.product_type;$("pPrice").value=p.price_mzn;
+ $("pFile").required=false;$("sellerProductSubmit").textContent="Guardar e reenviar para aprovação";$("cancelProductEdit").classList.remove("hidden");
+ $("sellerMsg").textContent="A editar: "+p.title+". O produto será reenviado para aprovação.";
+ $("productForm").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function cancelProductEdit(){
+ editingProductId=null;$("productForm").reset();$("pFile").required=false;$("sellerProductSubmit").textContent="Enviar para aprovação";$("cancelProductEdit").classList.add("hidden");
+}
+$("cancelProductEdit").onclick=cancelProductEdit;
+$("myProductFilter").onchange=loadMyProducts;
 $("productForm").onsubmit=async e=>{
-e.preventDefault();
-const form=e.currentTarget,submit=form.querySelector('button[type="submit"],button:not([type])');
-const title=$("pTitle").value.trim(),description=$("pDescription").value.trim(),price=Number($("pPrice").value),file=$("pFile").files[0];
-if(!title||!description){$("sellerMsg").textContent="Preenche o nome e a descrição do produto.";return;}
-if(!Number.isFinite(price)||price<0){$("sellerMsg").textContent="Indica um preço válido em MZN.";return;}
-if(!file){$("sellerMsg").textContent="Seleciona o ficheiro do produto.";return;}
-const extension=(file.name.split(".").pop()||"").toLowerCase();
-const allowedExtensions=["pdf","epub","zip","png","jpg","jpeg"];
-if(!allowedExtensions.includes(extension)){$("sellerMsg").textContent="Formato não permitido. Usa PDF, EPUB, ZIP, PNG ou JPG.";return;}
-if(file.size===0){$("sellerMsg").textContent="O ficheiro está vazio. Escolhe outro ficheiro.";return;}
-if(file.size>50*1024*1024){$("sellerMsg").textContent="O ficheiro ultrapassa o limite de 50 MB.";return;}
-if(!currentUser?.id){$("sellerMsg").textContent="A sessão expirou. Entra novamente na tua conta.";return;}
-const slug=title.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+crypto.randomUUID().slice(0,8);
-const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-const path=currentUser.id+"/"+crypto.randomUUID()+"/"+safeName;
-if(submit){submit.disabled=true;submit.textContent="A enviar produto…";}
-$("sellerMsg").textContent="A carregar o ficheiro privado…";
-try{
- const upload=await sb.storage.from("bbr-products").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});
- if(upload.error)throw upload.error;
- const {error}=await sb.from("products").insert({seller_id:currentUser.id,title,slug,description,product_type:$("pType").value,price_mzn:price,delivery_path:path,status:"pending"});
- if(error){
-  const cleanup=await sb.storage.from("bbr-products").remove([path]);
-  if(cleanup.error)console.error("Falha ao limpar ficheiro órfão:",cleanup.error.message);
-  throw error;
- }
- $("sellerMsg").textContent="Produto enviado com segurança e submetido para aprovação. Ainda não está publicado.";
- form.reset();
- await loadMyProducts();
-}catch(err){
- $("sellerMsg").textContent=err?.message||"Não foi possível enviar o produto. Tenta novamente.";
-}finally{
- if(submit){submit.disabled=false;submit.textContent="Enviar para aprovação";}
-}
+ e.preventDefault();const form=e.currentTarget,submit=$("sellerProductSubmit"),title=$("pTitle").value.trim(),description=$("pDescription").value.trim(),price=Number($("pPrice").value),file=$("pFile").files[0],cover=$("pCover").files[0];
+ if(!title||!description||!Number.isFinite(price)||price<=0){$("sellerMsg").textContent="Preenche nome, descrição e um preço superior a zero.";return;}
+ const allowed=["pdf","epub","zip"],ext=file?(file.name.split(".").pop()||"").toLowerCase():"";
+ if(file&&!allowed.includes(ext)){$("sellerMsg").textContent="O ficheiro digital deve ser PDF, EPUB ou ZIP.";return;}
+ if(file&&(file.size===0||file.size>50*1024*1024)){$("sellerMsg").textContent="O ficheiro deve ter até 50 MB.";return;}
+ if(cover&&(!["image/png","image/jpeg","image/webp"].includes(cover.type)||cover.size>5*1024*1024)){$("sellerMsg").textContent="A capa deve ser PNG, JPG ou WEBP e ter até 5 MB.";return;}
+ if(!editingProductId&&!file){$("sellerMsg").textContent="Seleciona o ficheiro digital do produto.";return;}
+ const slug=title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+crypto.randomUUID().slice(0,8);
+ const base=currentUser.id+"/"+crypto.randomUUID()+"/",paths=[];submit.disabled=true;submit.textContent="A guardar…";$("sellerMsg").textContent="A enviar os ficheiros privados…";
+ try{
+  let deliveryPath=null,coverPath=null;
+  if(file){deliveryPath=base+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const up=await sb.storage.from("bbr-products").upload(deliveryPath,file,{upsert:false,contentType:file.type||"application/octet-stream"});if(up.error)throw up.error;paths.push(deliveryPath);}
+  if(cover){coverPath=base+"cover-"+cover.name.replace(/[^a-zA-Z0-9._-]/g,"_");const up=await sb.storage.from("bbr-products").upload(coverPath,cover,{upsert:false,contentType:cover.type});if(up.error)throw up.error;paths.push(coverPath);}
+  const payload={title,slug,description,product_type:$("pType").value,price_mzn:price,status:"pending",rejection_reason:null};
+  if(deliveryPath)payload.delivery_path=deliveryPath;if(coverPath)payload.cover_path=coverPath;
+  let result;
+  if(editingProductId){result=await sb.from("products").update(payload).eq("id",editingProductId).eq("seller_id",currentUser.id);if(result.error)throw result.error;}
+  else{result=await sb.from("products").insert({...payload,seller_id:currentUser.id,delivery_path:deliveryPath});if(result.error)throw result.error;}
+  $("sellerMsg").textContent="Produto guardado e enviado para aprovação. Ainda não está publicado.";cancelProductEdit();await loadMyProducts();
+ }catch(err){if(paths.length){const cleanup=await sb.storage.from("bbr-products").remove(paths);if(cleanup.error)console.warn("Ficheiros temporários não removidos:",cleanup.error.message);} $("sellerMsg").textContent=err?.message||"Não foi possível guardar o produto.";
+ }finally{submit.disabled=false;submit.textContent=editingProductId?"Guardar e reenviar para aprovação":"Enviar para aprovação";}
 };
-$("adminProductForm").onsubmit=async e=>{e.preventDefault();const btn=$("adminProductSubmit"),msg=$("adminProductMsg"),title=$("adminPTitle").value.trim(),description=$("adminPDescription").value.trim(),price=Number($("adminPPrice").value),file=$("adminPFile").files[0];if(!currentUser?.id||!["admin","seller"].includes(currentProfile?.role)){msg.textContent="Entra numa conta de vendedor ou administrador para criar produtos.";return;}if(!title||!description||!Number.isFinite(price)||price<0||!file){msg.textContent="Preenche todos os campos e seleciona o ficheiro.";return;}const ext=(file.name.split(".").pop()||"").toLowerCase();if(!["pdf","epub","zip","png","jpg","jpeg"].includes(ext)){msg.textContent="Formato não permitido. Usa PDF, EPUB, ZIP, PNG ou JPG.";return;}if(file.size===0||file.size>50*1024*1024){msg.textContent="O ficheiro deve ter entre 1 byte e 50 MB.";return;}const slug=title.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+crypto.randomUUID().slice(0,8),safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),filePath=currentUser.id+"/"+crypto.randomUUID()+"/"+safeName;btn.disabled=true;btn.textContent="A criar…";msg.textContent="A carregar o ficheiro privado…";try{const upload=await sb.storage.from("bbr-products").upload(filePath,file,{upsert:false,contentType:file.type||"application/octet-stream"});if(upload.error)throw upload.error;const {error}=await sb.from("products").insert({seller_id:currentUser.id,title,slug,description,product_type:$("adminPType").value,price_mzn:price,delivery_path:filePath,status:"pending"});if(error){await sb.storage.from("bbr-products").remove([filePath]);throw error;}msg.textContent="Produto criado e enviado para aprovação. Ainda não está publicado.";e.target.reset();await loadAdmin();}catch(err){msg.textContent=err?.message||"Não foi possível criar o produto."; }finally{btn.disabled=false;btn.textContent="Criar produto";}};
+$("adminProductForm").onsubmit=async e=>{
+ e.preventDefault();const btn=$("adminProductSubmit"),msg=$("adminProductMsg"),title=$("adminPTitle").value.trim(),description=$("adminPDescription").value.trim(),price=Number($("adminPPrice").value),file=$("adminPFile").files[0],cover=$("adminPCover").files[0];
+ if(!currentUser?.id||currentProfile?.role!=="admin"){msg.textContent="É necessário entrar como administrador.";return;}
+ if(!title||!description||!Number.isFinite(price)||price<=0||!file){msg.textContent="Preenche os campos e seleciona o ficheiro digital.";return;}
+ const ext=(file.name.split(".").pop()||"").toLowerCase();if(!["pdf","epub","zip"].includes(ext)||file.size===0||file.size>50*1024*1024){msg.textContent="Ficheiro inválido. Usa PDF, EPUB ou ZIP até 50 MB.";return;}
+ if(cover&&(!["image/png","image/jpeg","image/webp"].includes(cover.type)||cover.size>5*1024*1024)){msg.textContent="A capa deve ser PNG, JPG ou WEBP até 5 MB.";return;}
+ const base=currentUser.id+"/"+crypto.randomUUID()+"/",safe=x=>x.name.replace(/[^a-zA-Z0-9._-]/g,"_"),deliveryPath=base+safe(file),coverPath=cover?base+"cover-"+safe(cover):null,paths=[deliveryPath,...(coverPath?[coverPath]:[])];btn.disabled=true;btn.textContent="A criar…";msg.textContent="A enviar ficheiros…";
+ try{
+  let up=await sb.storage.from("bbr-products").upload(deliveryPath,file,{upsert:false,contentType:file.type||"application/octet-stream"});if(up.error)throw up.error;
+  if(coverPath){up=await sb.storage.from("bbr-products").upload(coverPath,cover,{upsert:false,contentType:cover.type});if(up.error)throw up.error;}
+  const slug=title.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-"+crypto.randomUUID().slice(0,8);
+  const {error}=await sb.from("products").insert({seller_id:currentUser.id,title,slug,description,product_type:$("adminPType").value,price_mzn:price,delivery_path:deliveryPath,cover_path:coverPath,status:"pending"});if(error)throw error;
+  msg.textContent="Produto criado e enviado para aprovação.";e.target.reset();await loadAdmin();
+ }catch(err){await sb.storage.from("bbr-products").remove(paths);msg.textContent=err?.message||"Não foi possível criar o produto.";}
+ finally{btn.disabled=false;btn.textContent="Criar produto";}
+};
 document.querySelectorAll(".side button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".side button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tabPanel").forEach(x=>x.classList.add("hidden"));$("tab-"+b.dataset.tab).classList.remove("hidden");});
 function statusBadge(status){
  const labels={pending:"Pendente",approved:"Aprovado",rejected:"Rejeitado",revision_required:"Revisão solicitada",open:"Aberto",in_progress:"Em atendimento",resolved:"Resolvido",closed:"Fechado",paid:"Pago",failed:"Falhou",cancelled:"Cancelado",refunded:"Reembolsado"};
