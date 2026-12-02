@@ -76,14 +76,14 @@ async function loadMyOrders(){
  if(!data?.length){$("myOrders").innerHTML='<div class="empty-state">Ainda não existem compras nesta conta.</div>';return;}
  $("myOrders").innerHTML=data.map(o=>'<div class="card" style="margin:10px 0"><b>'+esc(o.order_number)+'</b><p class="muted">'+new Date(o.created_at).toLocaleString("pt-MZ")+' · '+esc(o.status)+'</p><strong>'+Number(o.total_amount).toLocaleString("pt-MZ",{style:"currency",currency:o.currency||"MZN"})+'</strong>'+(o.order_items||[]).map(i=>'<div class="row" style="justify-content:space-between;margin-top:12px"><span>'+esc(i.product_title||i.products?.title||"Produto digital")+'</span>'+(o.status==="paid"&&i.deliveries?.length?'<button class="light" data-delivery="'+esc(i.deliveries[0].id)+'">Descarregar</button>':'')+'</div>').join("")+'</div>').join("");
  document.querySelectorAll("[data-delivery]").forEach(btn=>btn.onclick=async()=>{
-  btn.disabled=true;btn.textContent="A preparar…";
+  btn.disabled=true;btn.textContent="A preparar…";const downloadWindow=window.open("about:blank","_blank");
   try{
    const {data:pathData,error:pathError}=await sb.rpc("get_my_delivery_path",{p_delivery_id:btn.dataset.delivery});
    if(pathError||!pathData)throw pathError||new Error("Download indisponível.");
    const {data:urlData,error:urlError}=await sb.storage.from("bbr-products").createSignedUrl(pathData,90);
    if(urlError)throw urlError;
-   window.open(urlData.signedUrl,"_blank","noopener,noreferrer");btn.textContent="Descarregar";
-  }catch(err){alert(err.message||"Não foi possível preparar o download.");btn.textContent="Tentar novamente";}
+   if(downloadWindow){downloadWindow.opener=null;downloadWindow.location.href=urlData.signedUrl;}else{window.location.href=urlData.signedUrl;}btn.textContent="Descarregar";
+  }catch(err){if(downloadWindow)downloadWindow.close();alert(err.message||"Não foi possível preparar o download.");btn.textContent="Tentar novamente";}
   finally{btn.disabled=false;}
  });
 }
