@@ -4,17 +4,23 @@ Marketplace de produtos digitais da **BBR INDÚSTRIA**, desenvolvido para Moçam
 
 ## Estado atual
 
+A aplicação está em desenvolvimento ativo. O catálogo público, autenticação, candidatura de vendedores, submissão e moderação de produtos, suporte e áreas administrativas usam dados reais do Supabase. As compras e os pagamentos permanecem desativados até concluir a integração do gateway.
+
 - Frontend responsivo em português.
 - Supabase Auth para registo e login de compradores.
 - Perfis com papéis buyer, seller, admin e support.
 - Dashboard administrativo protegido por Row Level Security.
-- Moderação de produtos: aprovar, rejeitar ou pedir revisão.
+- Moderação administrativa de produtos: aprovar, rejeitar ou pedir revisão com motivo.
+- Registo de auditoria das decisões de moderação e aprovação de vendedores.
 - Candidaturas de vendedores; aprovação promove o perfil para seller.
 - Pedidos de suporte.
 - Upload privado de ficheiros digitais (limite atual do bucket: 50 MB).
 - Registo automático de entregas quando uma encomenda muda para paid.
-- Acesso de download condicionado a uma encomenda paga e à identidade do comprador.
+- Caminhos internos dos ficheiros não são selecionáveis pelo catálogo público.
+- Downloads por URL assinada de curta duração, apenas após validação de uma encomenda paga e da identidade do comprador; cada pedido de download incrementa o contador.
+- A política de Storage verifica o estado pago no servidor da base de dados.
 - Registo de auditoria para decisões de moderação e aprovação de vendedores.
+- Painel de suporte separado das funções administrativas; a equipa de suporte só vê e atualiza pedidos de suporte.
 
 ## Desenvolvimento local
 
@@ -51,7 +57,7 @@ Não existe registo público de administradores nem possibilidade de um utilizad
 
 ## Pagamentos e entrega
 
-A rota `POST /api/webhooks/pagar` permanece desativada (503). Não se marca uma encomenda como paga até a integração com Pagar.co.mz usar a documentação oficial, validação criptográfica do evento, idempotência e atualização transacional no servidor.
+A rota `POST /api/webhooks/pagar` permanece desativada (503). Nenhuma encomenda pode ser criada ou marcada como paga pela interface enquanto o gateway não estiver integrado. Não se marca uma encomenda como paga até a integração com Pagar.co.mz usar a documentação oficial, validação criptográfica do evento, idempotência e atualização transacional no servidor.
 
 Quando uma encomenda é validada e passa para `paid`, o trigger da base de dados cria os registos de entrega. Os ficheiros ficam num bucket privado e o comprador só pode descarregar um ficheiro associado a uma das suas encomendas pagas.
 
