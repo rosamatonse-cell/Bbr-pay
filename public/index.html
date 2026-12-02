@@ -85,4 +85,7 @@ document.querySelectorAll("[data-seller]").forEach(b=>b.onclick=async()=>{const 
 }
 // Autenticação temporariamente desativada enquanto a plataforma é concluída.\n// O fluxo Supabase será reativado após configurar o fornecedor de email e/ou Google OAuth.
 async function init(){loadCatalog();$("nameField").classList.add("hidden");$("signupBtn").classList.add("hidden");$("loginBtn").textContent="Entrar no dashboard";$("authMsg").textContent="Área privada. Inicia sessão com a conta de administrador autorizada.";const {data:{session}}=await sb.auth.getSession();if(session){await refreshSession();}else{show("auth");}}init();
-</script></body></html>
+</script>
+<elevenlabs-convai agent-id="agent_7801m8v4r9n9em4t5ceg5xhmvf3z" action-text="Falar com a BBR Pay" start-call-text="Iniciar conversa" end-call-text="Terminar conversa"></elevenlabs-convai>
+<script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
+</body></html>
