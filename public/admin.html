@@ -11,11 +11,11 @@
 </style>
 </head>
 <body>
-<div id="loginView" class="login">
- <div class="logo">BBR <span>Pay</span></div><h1>Centro de Gestão</h1><p class="muted">Acede com a conta administrativa BBR Pay.</p>
- <form id="loginForm"><label for="phone">Número de celular</label><input id="phone" type="tel" autocomplete="tel" required placeholder="+258 84 123 4567"><label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" required><button class="btn" type="submit">Entrar no painel</button></form><div id="loginMsg" class="msg" role="status"></div><p class="footnote">Acesso reservado a contas com função de administrador. Não existe criação de administrador nesta página.</p>
+<div id="loginView" class="login hide">
+ <div class="logo">BBR <span>Pay</span></div><h1>Centro de Gestão</h1><p class="muted">Painel de desenvolvimento com acesso direto e apenas indicadores agregados.</p>
+ <form id="loginForm"><label for="phone">Número de celular</label><input id="phone" type="tel" autocomplete="tel" required placeholder="+258 84 123 4567"><label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" required><button class="btn" type="submit">Entrar no painel</button></form><div id="loginMsg" class="msg" role="status"></div><p class="footnote">Os registos individuais de clientes e encomendas continuam protegidos.</p>
 </div>
-<div id="app" class="shell hide">
+<div id="app" class="shell">
  <aside class="sidebar"><div class="logo">BBR <span>Pay</span></div><div class="navlabel">GESTÃO</div><nav class="nav">
  <button class="active" data-page="overview"><span class="ico">▦</span>Dashboard</button>
  <button data-page="sales"><span class="ico">▤</span>Vendas</button>
@@ -25,7 +25,7 @@
  <button data-page="reports"><span class="ico">▥</span>Relatórios</button>
  </nav><div class="sidefoot">BBR INDÚSTRIA · BBR Pay<br>Centro administrativo</div></aside>
  <main class="main">
-  <div class="topbar"><h1 id="pageTitle">Dashboard</h1><div class="topright"><span class="chip">🇲🇿 MZN</span><span class="chip" id="today"></span><div class="avatar" id="avatar">B</div><button id="logout" class="btn secondary">Sair</button></div></div>
+  <div class="topbar"><h1 id="pageTitle">Dashboard</h1><div class="topright"><span class="chip">🇲🇿 MZN</span><span class="chip" id="today"></span><div class="avatar" id="avatar">B</div><span class="chip">Acesso de desenvolvimento · leitura</span></div></div>
   <section id="overview" class="page active">
    <div class="intro"><div><h2>Visão geral</h2><div class="muted">Indicadores calculados a partir dos registos da BBR Pay.</div></div><button class="btn secondary" id="refreshAll">↻ Atualizar dados</button></div>
    <div class="grid">
@@ -89,27 +89,16 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const statusLabel=s=>({paid:"Sucedida",pending:"Pendente",failed:"Falhou",cancelled:"Cancelada",refunded:"Reembolsada",processing:"Em processamento"})[s]||s||"—";
 const badge=s=>'<span class="badge '+esc(s)+'">'+esc(statusLabel(s))+'</span>';
 function showError(msg){$("loginMsg").textContent=msg;}
-async function verifyAdmin(user){
- const {data,error}=await sb.from("profiles").select("role,full_name").eq("id",user.id).maybeSingle();
- if(error||!data||data.role!=="admin")throw new Error("Esta conta não tem permissões de administrador.");
- return data;
+let publicStats=null;
+async function loadData(){
+ const {data,error}=await sb.rpc("bbr_public_dashboard_stats");
+ if(error) throw new Error("Não foi possível carregar os indicadores: "+error.message);
+ publicStats=data||{};
+ allOrders=[];allProducts=[];
+ renderAll();
+ $("recentSales").innerHTML='<div class="notice">Acesso direto de desenvolvimento: os dados individuais de vendas e clientes exigem autenticação administrativa. Os indicadores acima são agregados.</div>';
+ $("salesTable").innerHTML='<div class="notice">A lista detalhada de vendas está protegida. Ativa uma autenticação administrativa antes de consultar nomes, contactos e encomendas individuais.</div>';
 }
-async function login(phone,password){
- const normalized=phone.trim().replace(/[\s()-]/g,"");
- const number=normalized.startsWith("+")?normalized:(normalized.startsWith("258")?"+"+normalized:"+258"+normalized.replace(/^0/,""));
- const {data,error}=await sb.auth.signInWithPassword({phone:number,password});
- if(error)throw error;
- return data.user;
-}
-async function enter(user){
- const profile=await verifyAdmin(user);adminUser=user;
- $("loginView").classList.add("hide");$("app").classList.remove("hide");
- $("avatar").textContent=(profile.full_name||user.phone||"B").trim().charAt(0).toUpperCase();
- $("today").textContent=new Date().toLocaleDateString("pt-MZ");
- await loadData();
-}
-$("loginForm").onsubmit=async e=>{e.preventDefault();$("loginMsg").textContent="A autenticar…";try{const u=await login($("phone").value,$("password").value);await enter(u);}catch(err){showError(err.message||"Não foi possível entrar.");}};
-$("logout").onclick=async()=>{await sb.auth.signOut();location.reload();};
 async function loadData(){
  const [orders,products]=await Promise.all([
   sb.from("orders").select("id,order_number,status,total_amount,currency,created_at,buyer_id,profiles(full_name,email),order_items(product_title,products(title))").order("created_at",{ascending:false}).limit(1000),
@@ -122,13 +111,11 @@ async function loadData(){
 }
 function counts(){const paid=allOrders.filter(x=>x.status==="paid"),pending=allOrders.filter(x=>x.status==="pending"||x.status==="processing"),failed=allOrders.filter(x=>["failed","cancelled"].includes(x.status)),refund=allOrders.filter(x=>x.status==="refunded");return{paid,pending,failed,refund,revenue:paid.reduce((n,x)=>n+Number(x.total_amount||0),0)};}
 function renderAll(){
- const c=counts(),approved=allProducts.filter(x=>x.status==="approved").length,productsPending=allProducts.filter(x=>["pending","revision_required"].includes(x.status)).length;
- const set=(id,v)=>$(id).textContent=v;
- set("revenue",money(c.revenue));set("paidCount",c.paid.length);set("pendingCount",c.pending.length);set("failedCount",c.failed.length);set("totalCount",allOrders.length);set("productsCount",approved);set("productsPending",productsPending);set("refundCount",c.refund.length);
- set("financeRevenue",money(c.revenue));set("financePaid",money(c.revenue)+" · "+c.paid.length+" vendas");set("financePending",c.pending.length);set("financeFailed",c.failed.length);set("financeRefunds",c.refund.length);
- set("salesTotal",allOrders.length);set("salesPaid",c.paid.length);set("salesPending",c.pending.length);set("salesFailed",c.failed.length);
- set("reportTotal",allOrders.length);set("reportRevenue",money(c.revenue));set("reportRate",allOrders.length?((c.paid.length/allOrders.length)*100).toFixed(1)+"%":"0%");set("reportRefunds",c.refund.length);
- renderSales();renderRecent();
+ const s=publicStats||{},set=(id,v)=>$(id).textContent=v;
+ set("revenue",money(s.paid_revenue));set("paidCount",s.paid_orders||0);set("pendingCount",s.pending_orders||0);set("failedCount",s.failed_orders||0);set("totalCount",s.total_orders||0);set("productsCount",s.approved_products||0);set("productsPending",s.pending_products||0);set("refundCount",s.refunded_orders||0);
+ set("financeRevenue",money(s.paid_revenue));set("financePaid",money(s.paid_revenue)+" · "+(s.paid_orders||0)+" vendas");set("financePending",s.pending_orders||0);set("financeFailed",s.failed_orders||0);set("financeRefunds",s.refunded_orders||0);
+ set("salesTotal",s.total_orders||0);set("salesPaid",s.paid_orders||0);set("salesPending",s.pending_orders||0);set("salesFailed",s.failed_orders||0);
+ set("reportTotal",s.total_orders||0);set("reportRevenue",money(s.paid_revenue));set("reportRate",s.total_orders?((s.paid_orders/s.total_orders)*100).toFixed(1)+"%":"0%");set("reportRefunds",s.refunded_orders||0);
 }
 function orderRows(rows){
  if(!rows.length)return '<div class="empty">Não existem vendas para apresentar.</div>';
@@ -159,7 +146,7 @@ $("exportCsv").onclick=()=>{
  const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n");
  const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="bbr-pay-relatorio-vendas.csv";a.click();URL.revokeObjectURL(url);
 };
-(async()=>{const {data:{user}}=await sb.auth.getUser();if(user){try{await enter(user);}catch(e){await sb.auth.signOut();showError(e.message);}}})();
+(async()=>{try{await loadData();}catch(e){$("recentSales").innerHTML='<div class="notice">'+esc(e.message)+'</div>';}})();
 </script>
 </body>
 </html>
