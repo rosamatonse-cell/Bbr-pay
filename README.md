@@ -4,10 +4,10 @@ Marketplace de produtos digitais da **BBR INDÚSTRIA**, desenvolvido para Moçam
 
 ## Estado atual
 
-A aplicação está em desenvolvimento ativo. O catálogo público, autenticação, candidatura de vendedores, submissão e moderação de produtos, suporte e áreas administrativas usam dados reais do Supabase. O catálogo inclui pesquisa, filtros, ordenação por data/preço/nome e detalhes de produto. O painel do vendedor lista os seus produtos, estados de revisão e observações. As compras e os pagamentos permanecem desativados até concluir a integração do gateway.
+A aplicação está em desenvolvimento ativo. O catálogo público, autenticação, candidatura de vendedores, submissão e moderação de produtos, suporte e áreas administrativas usam dados reais do Supabase. O catálogo inclui pesquisa, filtros, ordenação por data/preço/nome e detalhes de produto. O painel do vendedor lista os seus produtos, estados de revisão e observações. As compras e os pagamentos permanecem desativados até concluir a integração do gateway. O registo usa apenas número e palavra-passe; não há campo de email nem etapa de código SMS na interface.
 
 - Frontend responsivo em português.
-- Supabase Auth para registo e login de compradores.
+- Supabase Auth para registo e login com número de celular e palavra-passe (sem código SMS, desde que a confirmação de telefone esteja desativada no Auth).
 - Perfis com papéis buyer, seller, admin e support.
 - Dashboard administrativo protegido por Row Level Security.
 - Moderação administrativa de produtos: aprovar, rejeitar ou pedir revisão com motivo.
@@ -43,15 +43,17 @@ As migrações SQL foram aplicadas diretamente ao projeto Supabase. A chave publ
 
 ### Primeiro administrador
 
-1. Registar uma conta pela página BBR Pay.
-2. Confirmar o email e entrar na conta.
-3. O proprietário deve promover manualmente a conta inicial a administrador no SQL Editor do projeto, substituindo o email pelo email usado no registo:
+1. O proprietário da plataforma cria a conta de administração usando um número de telefone controlado por si.
+2. No Supabase, o proprietário identifica o UUID exato dessa conta em Authentication → Users.
+3. O proprietário atribui o papel `admin` à conta no SQL Editor, substituindo o UUID pelo valor verificado:
 
 ```sql
 update public.profiles
 set role = 'admin', updated_at = now()
-where email = 'EMAIL_DO_ADMIN';
+where id = 'UUID_DA_CONTA_VERIFICADA';
 ```
+
+Nunca atribuir o papel `admin` com base apenas num número de telefone fornecido por terceiros. O registo público cria sempre compradores; vendedores e administradores dependem de aprovação.
 
 Não existe registo público de administradores nem possibilidade de um utilizador promover a própria conta.
 
