@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "BBR Pay — Marketplace Digital",
+  "short_name": "BBR Pay",
+  "description": "Marketplace de produtos digitais da BBR INDÚSTRIA.",
+  "lang": "pt",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f9fc",
+  "theme_color": "#ffffff",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
