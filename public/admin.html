@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff">
+<title>BBR Pay — Centro de Gestão</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#172b45;background:#f5f8fb;--orange:#f05a16;--teal:#0b9c87;--blue:#3478e5;--red:#dc4b55;--amber:#e6a11a;--muted:#748194;--line:#e5eaf0;--shadow:0 5px 22px #142d480b}
+*{box-sizing:border-box}body{margin:0;background:#f5f8fb}button,input,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh}.sidebar{background:#fff;border-right:1px solid var(--line);padding:24px 16px;position:sticky;top:0;height:100vh}.logo{font-size:25px;font-weight:950;letter-spacing:-1.4px;padding:0 12px 28px}.logo span{color:var(--orange)}.navlabel{font-size:10px;letter-spacing:1.4px;color:#9aa5b3;font-weight:900;padding:14px 12px 8px}.nav button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;border:0;border-radius:12px;background:transparent;color:#5c6b7d;text-align:left;font-weight:750;margin:3px 0}.nav button.active,.nav button:hover{background:#fff0e8;color:var(--orange)}.nav .ico{width:22px;text-align:center;font-size:17px}.sidefoot{position:absolute;bottom:20px;left:16px;right:16px;border-top:1px solid var(--line);padding:16px 10px;color:var(--muted);font-size:12px}.main{min-width:0;padding:25px clamp(15px,3vw,38px) 50px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;padding-bottom:20px;border-bottom:1px solid var(--line)}.topbar h1{font-size:24px;margin:0;letter-spacing:-.8px}.topright{display:flex;align-items:center;gap:10px}.chip{border:1px solid var(--line);background:#fff;border-radius:30px;padding:10px 14px;color:#59697c;font-size:13px}.avatar{width:40px;height:40px;border-radius:50%;background:#fff0e8;color:var(--orange);display:grid;place-items:center;font-weight:900}.page{display:none}.page.active{display:block}.intro{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:25px 0 18px}.intro h2{font-size:23px;margin:0 0 5px}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.stat{background:#fff;border:1px solid var(--line);border-radius:17px;padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}.stat:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--tone,var(--orange))}.stat small{color:#778497;font-weight:750;font-size:11px;text-transform:uppercase;letter-spacing:.35px}.stat strong{display:block;font-size:27px;letter-spacing:-1px;margin:10px 0 4px;color:var(--tone,var(--orange));overflow-wrap:anywhere}.stat span{font-size:12px;color:var(--muted)}.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:21px;box-shadow:var(--shadow);margin-top:17px}.panelhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}.panel h3{font-size:17px;margin:0}.tools{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}.tools input{flex:1;min-width:180px}.tools input,.tools select{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;color:#263b53;min-height:44px}.btn{border:0;border-radius:11px;padding:11px 15px;background:var(--orange);color:white;font-weight:800;min-height:43px}.btn.secondary{background:#fff;color:#516276;border:1px solid var(--line)}.btn:disabled{opacity:.5}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:700px;font-size:13px}th,td{padding:14px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{background:#f4f7fa;color:#718094;font-size:11px;text-transform:uppercase;letter-spacing:.4px}tbody tr:hover{background:#fafcfe}.badge{display:inline-block;border-radius:30px;padding:6px 10px;font-size:10px;font-weight:900;background:#eef2f6;color:#5b6b7e}.badge.paid,.badge.approved{background:#e7f7ef;color:#178457}.badge.pending{background:#fff5df;color:#9a6a0a}.badge.failed,.badge.cancelled,.badge.refunded{background:#fff0ef;color:#c3464e}.moneyhero{background:linear-gradient(115deg,#f04f10,#ff792b);color:#fff;border-radius:20px;padding:27px;margin-top:20px;box-shadow:0 14px 28px #f05a1626}.moneyhero small{font-weight:750;letter-spacing:.7px;opacity:.9}.moneyhero strong{display:block;font-size:39px;letter-spacing:-1.4px;margin-top:12px}.moneyhero p{margin:6px 0 0;color:#fff;opacity:.88;font-size:13px}.financial-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.finance-row{display:flex;justify-content:space-between;gap:12px;padding:15px 0;border-bottom:1px solid var(--line)}.finance-row:last-child{border-bottom:0}.progress{height:9px;background:#edf1f5;border-radius:20px;margin:10px 0 17px;overflow:hidden}.progress i{display:block;height:100%;border-radius:20px;background:var(--tone,var(--blue));width:0}.notice{background:#fff8e9;border:1px solid #f3e4bf;border-radius:13px;padding:15px;color:#866526;font-size:13px;line-height:1.6}.notice.ok{background:#eaf7f0;border-color:#d1ecdc;color:#26744c}.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:13px}.login{max-width:440px;margin:8vh auto;background:#fff;padding:28px;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}.login h1{font-size:25px}.login label{display:block;font-size:13px;font-weight:800;margin:15px 0 6px}.login input{width:100%;padding:13px;border:1px solid var(--line);border-radius:11px}.login .btn{width:100%;margin-top:15px}.msg{font-size:13px;color:#b23b3b;margin-top:12px;min-height:20px}.hide{display:none!important}.footnote{font-size:12px;color:#8894a3;line-height:1.6;margin-top:13px}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.sidebar{position:relative;height:auto;padding:12px;border-right:0;border-bottom:1px solid var(--line)}.logo{padding:5px 8px 12px}.nav{display:flex;overflow:auto;gap:5px}.navlabel,.sidefoot{display:none}.nav button{width:auto;min-width:max-content;padding:11px}.main{padding:18px 14px 40px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.topbar h1{font-size:19px}.chip{display:none}.grid{gap:9px}.stat{padding:14px}.stat strong{font-size:22px}.financial-grid{grid-template-columns:1fr}.panel{padding:15px}.intro{align-items:flex-start;flex-direction:column}.moneyhero strong{font-size:33px}}
+</style>
+</head>
+<body>
+<div id="loginView" class="login">
+ <div class="logo">BBR <span>Pay</span></div><h1>Centro de Gestão</h1><p class="muted">Acede com a conta administrativa BBR Pay.</p>
+ <form id="loginForm"><label for="phone">Número de celular</label><input id="phone" type="tel" autocomplete="tel" required placeholder="+258 84 123 4567"><label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" required><button class="btn" type="submit">Entrar no painel</button></form><div id="loginMsg" class="msg" role="status"></div><p class="footnote">Acesso reservado a contas com função de administrador. Não existe criação de administrador nesta página.</p>
+</div>
+<div id="app" class="shell hide">
+ <aside class="sidebar"><div class="logo">BBR <span>Pay</span></div><div class="navlabel">GESTÃO</div><nav class="nav">
+ <button class="active" data-page="overview"><span class="ico">▦</span>Dashboard</button>
+ <button data-page="sales"><span class="ico">▤</span>Vendas</button>
+ <button data-page="finance"><span class="ico">◉</span>Finanças</button>
+ <div class="navlabel">PLATAFORMA</div>
+ <button data-page="resources"><span class="ico">⌘</span>Integrações & APIs</button>
+ <button data-page="reports"><span class="ico">▥</span>Relatórios</button>
+ </nav><div class="sidefoot">BBR INDÚSTRIA · BBR Pay<br>Centro administrativo</div></aside>
+ <main class="main">
+  <div class="topbar"><h1 id="pageTitle">Dashboard</h1><div class="topright"><span class="chip">🇲🇿 MZN</span><span class="chip" id="today"></span><div class="avatar" id="avatar">B</div><button id="logout" class="btn secondary">Sair</button></div></div>
+  <section id="overview" class="page active">
+   <div class="intro"><div><h2>Visão geral</h2><div class="muted">Indicadores calculados a partir dos registos da BBR Pay.</div></div><button class="btn secondary" id="refreshAll">↻ Atualizar dados</button></div>
+   <div class="grid">
+    <div class="stat" style="--tone:#e96722"><small>Receita confirmada</small><strong id="revenue">—</strong><span>Somente compras pagas</span></div>
+    <div class="stat" style="--tone:#17a77b"><small>Vendas sucedidas</small><strong id="paidCount">—</strong><span>Pagamentos confirmados</span></div>
+    <div class="stat" style="--tone:#e5a11b"><small>Vendas pendentes</small><strong id="pendingCount">—</strong><span>Aguardando confirmação</span></div>
+    <div class="stat" style="--tone:#dc4b55"><small>Vendas falhadas</small><strong id="failedCount">—</strong><span>Falhadas ou canceladas</span></div>
+   </div>
+   <div class="grid" style="margin-top:14px">
+    <div class="stat" style="--tone:#3478e5"><small>Total de vendas</small><strong id="totalCount">—</strong><span>Registos de encomendas</span></div>
+    <div class="stat" style="--tone:#17a77b"><small>Produtos aprovados</small><strong id="productsCount">—</strong><span>Disponíveis no catálogo</span></div>
+    <div class="stat" style="--tone:#e5a11b"><small>Produtos pendentes</small><strong id="productsPending">—</strong><span>Aguardam moderação</span></div>
+    <div class="stat" style="--tone:#64748b"><small>Reembolsos</small><strong id="refundCount">—</strong><span>Pedidos/registos reembolsados</span></div>
+   </div>
+   <div class="panel"><div class="panelhead"><h3>Vendas recentes</h3><button class="btn secondary" data-goto="sales">Ver todas</button></div><div id="recentSales" class="tablewrap"><div class="empty">A carregar vendas…</div></div></div>
+  </section>
+  <section id="sales" class="page">
+   <div class="intro"><div><h2>Vendas detalhadas</h2><div class="muted">Pesquisa e filtra as encomendas registadas.</div></div><button class="btn secondary" id="salesRefresh">↻ Atualizar</button></div>
+   <div class="grid">
+    <div class="stat" style="--tone:#3478e5"><small>Total de vendas</small><strong id="salesTotal">—</strong></div>
+    <div class="stat" style="--tone:#17a77b"><small>Sucedidas</small><strong id="salesPaid">—</strong></div>
+    <div class="stat" style="--tone:#e5a11b"><small>Pendentes</small><strong id="salesPending">—</strong></div>
+    <div class="stat" style="--tone:#dc4b55"><small>Falhadas</small><strong id="salesFailed">—</strong></div>
+   </div>
+   <div class="panel"><div class="tools"><input id="salesSearch" type="search" placeholder="Buscar venda, cliente ou produto…"><select id="salesFilter"><option value="all">Todos os estados</option><option value="paid">Sucedidas</option><option value="pending">Pendentes</option><option value="failed">Falhadas</option><option value="cancelled">Canceladas</option><option value="refunded">Reembolsadas</option></select></div><div id="salesTable" class="tablewrap"><div class="empty">A carregar…</div></div></div>
+  </section>
+  <section id="finance" class="page">
+   <div class="intro"><div><h2>Resumo financeiro</h2><div class="muted">Visibilidade financeira baseada nos pagamentos confirmados.</div></div></div>
+   <div class="moneyhero"><small>RECEITA CONFIRMADA NA BBR PAY</small><strong id="financeRevenue">—</strong><p>Total de encomendas com estado pago. Não representa saldo bancário nem carteira móvel.</p></div>
+   <div class="financial-grid">
+    <div class="panel"><h3>Resumo de recebimentos</h3><div class="finance-row"><span>Recebimentos confirmados</span><b id="financePaid">—</b></div><div class="finance-row"><span>Vendas pendentes</span><b id="financePending">—</b></div><div class="finance-row"><span>Vendas falhadas/canceladas</span><b id="financeFailed">—</b></div><div class="finance-row"><span>Reembolsos registados</span><b id="financeRefunds">—</b></div></div>
+    <div class="panel"><h3>Carteiras e transferências</h3><div class="notice">A integração de pagamentos e levantamentos ainda não foi ativada. Por isso, a BBR Pay não apresenta saldo disponível, transferências, M-Pesa ou e-Mola fictícios.</div><div class="finance-row"><span>Saldo disponível para saque</span><b>Não configurado</b></div><div class="finance-row"><span>Saldo em trânsito</span><b>Não configurado</b></div><div class="finance-row"><span>Transferência automática</span><b>Desativada</b></div></div>
+   </div>
+   <div class="panel"><h3>Histórico de transações</h3><div class="empty">O histórico será preenchido após a integração segura do gateway de pagamento.</div></div>
+  </section>
+  <section id="resources" class="page">
+   <div class="intro"><div><h2>Integrações & APIs</h2><div class="muted">Estado real das integrações financeiras.</div></div></div>
+   <div class="grid">
+    <div class="stat" style="--tone:#e96722"><small>Pagar.co.mz</small><strong style="font-size:20px">Pendente</strong><span>Integração não ativada</span></div>
+    <div class="stat" style="--tone:#64748b"><small>Webhooks</small><strong style="font-size:20px">Desativados</strong><span>Sem confirmação automática</span></div>
+    <div class="stat" style="--tone:#64748b"><small>M-Pesa / e-Mola</small><strong style="font-size:20px">Não ligados</strong><span>Sem configuração de carteiras</span></div>
+    <div class="stat" style="--tone:#17a77b"><small>Catálogo e contas</small><strong style="font-size:20px">Ativos</strong><span>Supabase conectado</span></div>
+   </div>
+   <div class="panel"><h3>Próxima etapa de integração</h3><p class="muted">Antes de aceitar pagamentos LIVE, será necessário validar a documentação oficial do gateway, assinatura do webhook, proteção contra repetição de eventos e processamento idempotente. A entrega digital só deve ocorrer após confirmação verificada.</p><div class="notice">O checkout continua desativado nesta versão. Nenhum botão de levantamento ou pagamento simulado será apresentado como funcional.</div></div>
+  </section>
+  <section id="reports" class="page">
+   <div class="intro"><div><h2>Relatórios</h2><div class="muted">Resumo exportável das encomendas carregadas.</div></div><button class="btn" id="exportCsv">↓ Exportar CSV</button></div>
+   <div class="panel"><h3>Indicadores do período disponível</h3><div class="grid" style="margin-top:16px"><div class="stat"><small>Vendas registadas</small><strong id="reportTotal">—</strong></div><div class="stat"><small>Receita paga</small><strong id="reportRevenue">—</strong></div><div class="stat"><small>Taxa de sucesso</small><strong id="reportRate">—</strong></div><div class="stat"><small>Reembolsos</small><strong id="reportRefunds">—</strong></div></div></div>
+  </section>
+ </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://impdwucwldezwicvxcwb.supabase.co";
+const SUPABASE_KEY="sb_publishable_ubzH7yrkzg8w9TI5TsI5Fw_PRnGswUM";
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let allOrders=[],allProducts=[],adminUser=null;
+const money=n=>Number(n||0).toLocaleString("pt-MZ",{style:"currency",currency:"MZN"});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const statusLabel=s=>({paid:"Sucedida",pending:"Pendente",failed:"Falhou",cancelled:"Cancelada",refunded:"Reembolsada",processing:"Em processamento"})[s]||s||"—";
+const badge=s=>'<span class="badge '+esc(s)+'">'+esc(statusLabel(s))+'</span>';
+function showError(msg){$("loginMsg").textContent=msg;}
+async function verifyAdmin(user){
+ const {data,error}=await sb.from("profiles").select("role,full_name").eq("id",user.id).maybeSingle();
+ if(error||!data||data.role!=="admin")throw new Error("Esta conta não tem permissões de administrador.");
+ return data;
+}
+async function login(phone,password){
+ const normalized=phone.trim().replace(/[\s()-]/g,"");
+ const number=normalized.startsWith("+")?normalized:(normalized.startsWith("258")?"+"+normalized:"+258"+normalized.replace(/^0/,""));
+ const {data,error}=await sb.auth.signInWithPassword({phone:number,password});
+ if(error)throw error;
+ return data.user;
+}
+async function enter(user){
+ const profile=await verifyAdmin(user);adminUser=user;
+ $("loginView").classList.add("hide");$("app").classList.remove("hide");
+ $("avatar").textContent=(profile.full_name||user.phone||"B").trim().charAt(0).toUpperCase();
+ $("today").textContent=new Date().toLocaleDateString("pt-MZ");
+ await loadData();
+}
+$("loginForm").onsubmit=async e=>{e.preventDefault();$("loginMsg").textContent="A autenticar…";try{const u=await login($("phone").value,$("password").value);await enter(u);}catch(err){showError(err.message||"Não foi possível entrar.");}};
+$("logout").onclick=async()=>{await sb.auth.signOut();location.reload();};
+async function loadData(){
+ const [orders,products]=await Promise.all([
+  sb.from("orders").select("id,order_number,status,total_amount,currency,created_at,buyer_id,profiles(full_name,email),order_items(product_title,products(title))").order("created_at",{ascending:false}).limit(1000),
+  sb.from("products").select("id,status").limit(2000)
+ ]);
+ if(orders.error)throw new Error("Falha ao carregar vendas: "+orders.error.message);
+ if(products.error)throw new Error("Falha ao carregar produtos: "+products.error.message);
+ allOrders=orders.data||[];allProducts=products.data||[];
+ renderAll();
+}
+function counts(){const paid=allOrders.filter(x=>x.status==="paid"),pending=allOrders.filter(x=>x.status==="pending"||x.status==="processing"),failed=allOrders.filter(x=>["failed","cancelled"].includes(x.status)),refund=allOrders.filter(x=>x.status==="refunded");return{paid,pending,failed,refund,revenue:paid.reduce((n,x)=>n+Number(x.total_amount||0),0)};}
+function renderAll(){
+ const c=counts(),approved=allProducts.filter(x=>x.status==="approved").length,productsPending=allProducts.filter(x=>["pending","revision_required"].includes(x.status)).length;
+ const set=(id,v)=>$(id).textContent=v;
+ set("revenue",money(c.revenue));set("paidCount",c.paid.length);set("pendingCount",c.pending.length);set("failedCount",c.failed.length);set("totalCount",allOrders.length);set("productsCount",approved);set("productsPending",productsPending);set("refundCount",c.refund.length);
+ set("financeRevenue",money(c.revenue));set("financePaid",money(c.revenue)+" · "+c.paid.length+" vendas");set("financePending",c.pending.length);set("financeFailed",c.failed.length);set("financeRefunds",c.refund.length);
+ set("salesTotal",allOrders.length);set("salesPaid",c.paid.length);set("salesPending",c.pending.length);set("salesFailed",c.failed.length);
+ set("reportTotal",allOrders.length);set("reportRevenue",money(c.revenue));set("reportRate",allOrders.length?((c.paid.length/allOrders.length)*100).toFixed(1)+"%":"0%");set("reportRefunds",c.refund.length);
+ renderSales();renderRecent();
+}
+function orderRows(rows){
+ if(!rows.length)return '<div class="empty">Não existem vendas para apresentar.</div>';
+ return '<table><thead><tr><th>ID venda</th><th>Data</th><th>Estado</th><th>Valor</th><th>Cliente</th><th>Produto</th></tr></thead><tbody>'+rows.map(o=>{
+ const items=(o.order_items||[]).map(i=>i.product_title||i.products?.title).filter(Boolean).join(", ")||"Produto digital";
+ const client=o.profiles?.full_name||o.profiles?.email||("Conta "+String(o.buyer_id||"").slice(0,8));
+ return '<tr><td><b>'+esc(o.order_number||o.id.slice(0,10))+'</b></td><td>'+new Date(o.created_at).toLocaleString("pt-MZ")+'</td><td>'+badge(o.status)+'</td><td><b>'+money(o.total_amount)+'</b></td><td>'+esc(client)+'</td><td>'+esc(items)+'</td></tr>';
+ }).join("")+'</tbody></table>';
+}
+function renderSales(){
+ const term=$("salesSearch").value.trim().toLocaleLowerCase("pt"),filter=$("salesFilter").value;
+ const rows=allOrders.filter(o=>{
+  const client=o.profiles?.full_name||o.profiles?.email||o.buyer_id||"";
+  const products=(o.order_items||[]).map(i=>i.product_title||i.products?.title||"").join(" ");
+  const hay=[o.order_number,client,products,o.id].join(" ").toLocaleLowerCase("pt");
+  return(filter==="all"||o.status===filter)&&(!term||hay.includes(term));
+ });
+ $("salesTable").innerHTML=orderRows(rows);
+}
+function renderRecent(){$("recentSales").innerHTML=orderRows(allOrders.slice(0,6));}
+document.querySelectorAll("[data-page]").forEach(btn=>btn.onclick=()=>goPage(btn.dataset.page));
+document.querySelectorAll("[data-goto]").forEach(btn=>btn.onclick=()=>goPage(btn.dataset.goto));
+function goPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===name));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));$("pageTitle").textContent=({overview:"Dashboard",sales:"Vendas",finance:"Finanças",resources:"Integrações & APIs",reports:"Relatórios"})[name]||"BBR Pay";}
+$("salesSearch").oninput=renderSales;$("salesFilter").onchange=renderSales;
+$("refreshAll").onclick=$("salesRefresh").onclick=async()=>{try{await loadData();}catch(e){alert(e.message);}};
+$("exportCsv").onclick=()=>{
+ const rows=[["ID Venda","Data","Estado","Valor MZN","Cliente","Produto"],...allOrders.map(o=>[o.order_number||o.id,new Date(o.created_at).toISOString(),statusLabel(o.status),o.total_amount,o.profiles?.full_name||o.profiles?.email||o.buyer_id,(o.order_items||[]).map(i=>i.product_title||i.products?.title||"").join(" / ")])];
+ const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n");
+ const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="bbr-pay-relatorio-vendas.csv";a.click();URL.revokeObjectURL(url);
+};
+(async()=>{const {data:{user}}=await sb.auth.getUser();if(user){try{await enter(user);}catch(e){await sb.auth.signOut();showError(e.message);}}})();
+</script>
+</body>
+</html>
