@@ -88,6 +88,9 @@
   <section id="reports" class="page">
    <div class="intro"><div><h2>Relatórios</h2><div class="muted">Resumo exportável das encomendas carregadas.</div></div><button class="btn" id="exportCsv">↓ Exportar CSV</button></div>
    <div class="panel"><h3>Indicadores do período disponível</h3><div class="grid" style="margin-top:16px"><div class="stat"><small>Vendas registadas</small><strong id="reportTotal">—</strong></div><div class="stat"><small>Receita paga</small><strong id="reportRevenue">—</strong></div><div class="stat"><small>Taxa de sucesso</small><strong id="reportRate">—</strong></div><div class="stat"><small>Reembolsos</small><strong id="reportRefunds">—</strong></div></div></div>
+   <div class="panel"><div class="panelhead"><h3>Receita diária — últimos 90 dias</h3><span class="muted">Valores confirmados em MZN</span></div><div id="reportDaily" class="tablewrap"><div class="empty">A carregar relatório…</div></div></div>
+   <div class="panel"><div class="panelhead"><h3>Produtos com melhor desempenho</h3><span class="muted">Apenas encomendas pagas</span></div><div id="reportProducts"></div></div>
+   <div class="notice">Este relatório usa indicadores agregados e não expõe dados pessoais. O CSV inclui resumo, receita diária e produtos mais vendidos. Pagamentos pendentes não contam como receita.</div>
   </section>
   <section id="marketing" class="page">
    <div class="intro"><div><h2>Marketing & recuperação</h2><div class="muted">UTMs, checkouts abandonados e campanhas.</div></div></div>
@@ -162,7 +165,10 @@ function renderAll(){
  set("financeRevenue",money(s.paid_revenue));set("financePaid",money(s.paid_revenue)+" · "+(s.paid_orders||0)+" vendas");set("financePending",s.pending_orders||0);set("financeFailed",s.failed_orders||0);set("financeRefunds",s.refunded_orders||0);
  set("salesTotal",s.total_orders||0);set("salesPaid",s.paid_orders||0);set("salesPending",s.pending_orders||0);set("salesFailed",s.failed_orders||0);
  set("reportTotal",s.total_orders||0);set("reportRevenue",money(s.paid_revenue));set("reportRate",s.total_orders?((s.paid_orders/s.total_orders)*100).toFixed(1)+"%":"0%");set("reportRefunds",s.refunded_orders||0);
- const range=Number($("chartRange")?.value||30);drawSalesChart((s.sales_by_day||[]).slice(-range));drawTopProducts(s.top_products||[]);
+ const daily=s.sales_by_day||[],top=s.top_products||[];
+ $("reportDaily").innerHTML=daily.length?'<table><thead><tr><th>Data</th><th>Vendas pagas</th><th>Receita confirmada</th></tr></thead><tbody>'+daily.slice().reverse().map(d=>'<tr><td>'+esc(d.day)+'</td><td>'+Number(d.paid_orders||0)+'</td><td>'+money(d.paid_revenue||0)+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">Sem dados diários disponíveis.</div>';
+ $("reportProducts").innerHTML=top.length?top.map((p,i)=>'<div class="top-product"><div><b>'+(i+1)+'. '+esc(p.title)+'</b><small>'+Number(p.units_sold||0)+' unidade(s)</small></div><b>'+money(p.revenue)+'</b></div>').join(""):'<div class="empty">Ainda não há produtos vendidos.</div>';
+ const range=Number($("chartRange")?.value||30);drawSalesChart(daily.slice(-range));drawTopProducts(top);
 }
 function orderRows(rows){
  if(!rows.length)return '<div class="empty">Não existem vendas para apresentar.</div>';
@@ -192,9 +198,10 @@ function goPage(name){$("mainSidebar").classList.remove("open");$("sidebarBackdr
 $("salesSearch").oninput=renderSales;$("salesFilter").onchange=renderSales;$("chartRange").onchange=()=>drawSalesChart((publicStats?.sales_by_day||[]).slice(-Number($("chartRange").value)));
 $("refreshAll").onclick=$("salesRefresh").onclick=async()=>{try{await loadData();}catch(e){alert(e.message);}};
 $("exportCsv").onclick=()=>{
- const rows=[["ID Venda","Data","Estado","Valor MZN","Cliente","Produto"],...allOrders.map(o=>[o.order_number||o.id,new Date(o.created_at).toISOString(),statusLabel(o.status),o.total_amount,o.profiles?.full_name||o.profiles?.email||o.buyer_id,(o.order_items||[]).map(i=>i.product_title||i.products?.title||"").join(" / ")])];
+ const s=publicStats||{},daily=s.sales_by_day||[],top=s.top_products||[];
+ const rows=[["RELATORIO BBR PAY"],["Gerado em",new Date().toLocaleString("pt-MZ")],[],["RESUMO"],["Indicador","Valor"],["Vendas registadas",s.total_orders||0],["Vendas pagas",s.paid_orders||0],["Vendas pendentes",s.pending_orders||0],["Vendas falhadas/canceladas",s.failed_orders||0],["Reembolsos",s.refunded_orders||0],["Receita confirmada MZN",s.paid_revenue||0],["Ticket medio MZN",s.average_ticket||0],["Clientes",s.total_customers||0],["Vendedores",s.total_sellers||0],[],["RECEITA DIARIA"],["Data","Vendas pagas","Receita confirmada MZN"],...daily.map(d=>[d.day,d.paid_orders||0,d.paid_revenue||0]),[],["PRODUTOS MAIS VENDIDOS"],["Produto","Unidades","Receita MZN"],...top.map(p=>[p.title,p.units_sold||0,p.revenue||0])];
  const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n");
- const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="bbr-pay-relatorio-vendas.csv";a.click();URL.revokeObjectURL(url);
+ const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="bbr-pay-relatorio-agregado.csv";a.click();URL.revokeObjectURL(url);
 };
 (async()=>{try{await loadData();}catch(e){$("recentSales").innerHTML='<div class="notice">'+esc(e.message)+'</div>';}})();
 </script>
