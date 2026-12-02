@@ -23,6 +23,12 @@
  <div class="navlabel">PLATAFORMA</div>
  <button data-page="resources"><span class="ico">⌘</span>Integrações & APIs</button>
  <button data-page="reports"><span class="ico">▥</span>Relatórios</button>
+ <button data-page="marketing"><span class="ico">✉</span>Marketing & recuperação</button>
+ <button data-page="pages"><span class="ico">▣</span>Páginas de vendas</button>
+ <button data-page="offers"><span class="ico">＋</span>Upsell & Order Bump</button>
+ <button data-page="wallet"><span class="ico">◉</span>Carteira & levantamentos</button>
+ <button data-page="notifications"><span class="ico">♧</span>Notificações</button>
+ <button data-page="devices"><span class="ico">⌘</span>APIs & dispositivos</button>
  </nav><div class="sidefoot">BBR INDÚSTRIA · BBR Pay<br>Centro administrativo</div></aside>
  <main class="main">
   <div class="topbar"><h1 id="pageTitle">Dashboard</h1><div class="topright"><span class="chip">🇲🇿 MZN</span><span class="chip" id="today"></span><div class="avatar" id="avatar">B</div><span class="chip">Acesso de desenvolvimento · leitura</span></div></div>
@@ -76,6 +82,40 @@
    <div class="intro"><div><h2>Relatórios</h2><div class="muted">Resumo exportável das encomendas carregadas.</div></div><button class="btn" id="exportCsv">↓ Exportar CSV</button></div>
    <div class="panel"><h3>Indicadores do período disponível</h3><div class="grid" style="margin-top:16px"><div class="stat"><small>Vendas registadas</small><strong id="reportTotal">—</strong></div><div class="stat"><small>Receita paga</small><strong id="reportRevenue">—</strong></div><div class="stat"><small>Taxa de sucesso</small><strong id="reportRate">—</strong></div><div class="stat"><small>Reembolsos</small><strong id="reportRefunds">—</strong></div></div></div>
   </section>
+  <section id="marketing" class="page">
+   <div class="intro"><div><h2>Marketing & recuperação</h2><div class="muted">UTMs, checkouts abandonados e campanhas.</div></div></div>
+   <div class="grid">
+    <div class="stat"><small>Rastreamento UTM</small><strong style="font-size:19px">Estrutura criada</strong><span>Origem, meio, campanha e conteúdo</span></div>
+    <div class="stat"><small>Checkouts abandonados</small><strong style="font-size:19px">Estrutura criada</strong><span>Sessões e estado de recuperação</span></div>
+    <div class="stat"><small>WhatsApp</small><strong style="font-size:19px">A ligar</strong><span>Requer fornecedor e consentimento</span></div>
+    <div class="stat"><small>E-mail</small><strong style="font-size:19px">A ligar</strong><span>Requer serviço de envio configurado</span></div>
+   </div>
+   <div class="panel"><h3>Campanhas e remarketing</h3><div class="notice">A base de dados já tem estruturas para campanhas e eventos. O envio automático ainda não está ativo: será ligado depois de configurar os fornecedores, consentimento dos destinatários, modelos de mensagem e regras anti-spam. Não há mensagens a ser enviadas nesta fase.</div></div>
+   <div class="panel"><h3>Desempenho por UTM</h3><div class="notice">O painel de origem de tráfego ficará disponível quando o site começar a registar visitas e conversões com parâmetros UTM.</div></div>
+  </section>
+  <section id="pages" class="page">
+   <div class="intro"><div><h2>Criador de páginas de vendas</h2><div class="muted">Páginas públicas ligadas aos produtos do catálogo.</div></div></div>
+   <div class="panel"><h3>Editor de páginas</h3><div class="notice">A tabela de páginas de vendas já foi criada. O editor visual, publicação de slug e ligação ao checkout ainda precisam de ser implementados. As páginas não serão publicadas nem cobrarão clientes antes de os pagamentos estarem ativos.</div></div>
+  </section>
+  <section id="offers" class="page">
+   <div class="intro"><div><h2>Upsell & Order Bump</h2><div class="muted">Ofertas adicionais no fluxo de compra.</div></div></div>
+   <div class="grid"><div class="stat"><small>Order Bump</small><strong style="font-size:19px">Preparado</strong><span>Oferta complementar no checkout</span></div><div class="stat"><small>Upsell</small><strong style="font-size:19px">Preparado</strong><span>Oferta após a compra</span></div></div>
+   <div class="panel"><div class="notice">A estrutura para guardar regras e preços já existe. A apresentação e cobrança das ofertas dependem da implementação do checkout e da integração Pagar.co.mz.</div></div>
+  </section>
+  <section id="wallet" class="page">
+   <div class="intro"><div><h2>Carteira & levantamentos</h2><div class="muted">Saldo disponível, reservado e movimentos financeiros.</div></div></div>
+   <div class="grid"><div class="stat"><small>Saldo disponível</small><strong style="font-size:19px">A aguardar gateway</strong><span>Não representa dinheiro recebido</span></div><div class="stat"><small>Saldo reservado</small><strong style="font-size:19px">A aguardar gateway</strong><span>Valores sob retenção</span></div><div class="stat"><small>Levantamentos</small><strong style="font-size:19px">Desativados</strong><span>Sem transferências reais</span></div><div class="stat"><small>Livro financeiro</small><strong style="font-size:19px">Estrutura criada</strong><span>Créditos, débitos, taxas e estornos</span></div></div>
+   <div class="panel"><h3>Histórico de pagamentos e levantamentos</h3><div class="notice">A tabela de movimentos financeiros foi criada. Os registos só serão lançados por eventos de pagamento verificados e ações administrativas autenticadas. Levantamentos permanecem bloqueados até configuração e validação.</div></div>
+  </section>
+  <section id="notifications" class="page">
+   <div class="intro"><div><h2>Centro de notificações</h2><div class="muted">Eventos internos, e-mail, WhatsApp e webhooks.</div></div></div>
+   <div class="panel"><h3>Estado das notificações</h3><div class="notice">A estrutura de eventos e estados de envio foi criada. A entrega real de mensagens e as notificações push ainda não estão ligadas. A plataforma não vai afirmar que uma mensagem foi enviada sem confirmação do fornecedor.</div></div>
+  </section>
+  <section id="devices" class="page">
+   <div class="intro"><div><h2>Gestão de API & dispositivos</h2><div class="muted">Endpoints, eventos webhook e dispositivos autorizados.</div></div></div>
+   <div class="grid"><div class="stat"><small>Endpoints API</small><strong style="font-size:19px">Estrutura criada</strong><span>Registo de endpoints e eventos</span></div><div class="stat"><small>Webhooks</small><strong style="font-size:19px">A validar</strong><span>Assinatura, repetição e idempotência</span></div><div class="stat"><small>Dispositivos</small><strong style="font-size:19px">Estrutura criada</strong><span>Último acesso e revogação</span></div></div>
+   <div class="panel"><h3>Segurança das integrações</h3><div class="notice">Os segredos de API nunca serão mostrados no navegador. A criação de chaves, assinatura de webhooks e revogação de dispositivos exigem endpoints de servidor e sessão administrativa protegida; não serão expostos no painel público.</div></div>
+  </section>
  </main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -101,14 +141,13 @@ async function loadData(){
  $("salesTable").innerHTML='<div class="notice">A lista detalhada de vendas está protegida. Ativa uma autenticação administrativa antes de consultar nomes, contactos e encomendas individuais.</div>';
 }
 async function loadData(){
- const [orders,products]=await Promise.all([
-  sb.from("orders").select("id,order_number,status,total_amount,currency,created_at,buyer_id,profiles(full_name,email),order_items(product_title,products(title))").order("created_at",{ascending:false}).limit(1000),
-  sb.from("products").select("id,status").limit(2000)
- ]);
- if(orders.error)throw new Error("Falha ao carregar vendas: "+orders.error.message);
- if(products.error)throw new Error("Falha ao carregar produtos: "+products.error.message);
- allOrders=orders.data||[];allProducts=products.data||[];
+ const {data,error}=await sb.rpc("bbr_public_dashboard_stats");
+ if(error) throw new Error("Não foi possível carregar os indicadores: "+error.message);
+ publicStats=data||{};
+ allOrders=[];allProducts=[];
  renderAll();
+ $("recentSales").innerHTML='<div class="notice">Os dados individuais de clientes e encomendas continuam protegidos. Este painel público apresenta apenas indicadores agregados.</div>';
+ $("salesTable").innerHTML='<div class="notice">A consulta de encomendas individuais será ativada através de sessão administrativa protegida.</div>';
 }
 function counts(){const paid=allOrders.filter(x=>x.status==="paid"),pending=allOrders.filter(x=>x.status==="pending"||x.status==="processing"),failed=allOrders.filter(x=>["failed","cancelled"].includes(x.status)),refund=allOrders.filter(x=>x.status==="refunded");return{paid,pending,failed,refund,revenue:paid.reduce((n,x)=>n+Number(x.total_amount||0),0)};}
 function renderAll(){
@@ -139,7 +178,7 @@ function renderSales(){
 function renderRecent(){$("recentSales").innerHTML=orderRows(allOrders.slice(0,6));}
 document.querySelectorAll("[data-page]").forEach(btn=>btn.onclick=()=>goPage(btn.dataset.page));
 document.querySelectorAll("[data-goto]").forEach(btn=>btn.onclick=()=>goPage(btn.dataset.goto));
-function goPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===name));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));$("pageTitle").textContent=({overview:"Dashboard",sales:"Vendas",finance:"Finanças",resources:"Integrações & APIs",reports:"Relatórios"})[name]||"BBR Pay";}
+function goPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===name));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));$("pageTitle").textContent=({overview:"Dashboard",sales:"Vendas",finance:"Finanças",resources:"Integrações & APIs",reports:"Relatórios",marketing:"Marketing & recuperação",pages:"Páginas de vendas",offers:"Upsell & Order Bump",wallet:"Carteira & levantamentos",notifications:"Notificações",devices:"APIs & dispositivos"})[name]||"BBR Pay";}
 $("salesSearch").oninput=renderSales;$("salesFilter").onchange=renderSales;
 $("refreshAll").onclick=$("salesRefresh").onclick=async()=>{try{await loadData();}catch(e){alert(e.message);}};
 $("exportCsv").onclick=()=>{
