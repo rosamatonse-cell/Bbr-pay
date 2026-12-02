@@ -40,7 +40,7 @@
  <main class="main">
   <div class="topbar"><button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">☰</button><h1 id="pageTitle">Dashboard</h1><div class="topright"><span class="chip">🇲🇿 MZN</span><span class="chip" id="today"></span><div class="avatar" id="avatar">B</div><span class="chip">Painel BBR INDÚSTRIA</span></div></div>
   <section id="overview" class="page active">
-   <div class="intro"><div><h2>Visão geral</h2><div class="muted">Indicadores calculados a partir dos registos da BBR Pay.</div></div><button class="btn secondary" id="refreshAll">↻ Atualizar dados</button></div>
+   <div class="intro"><div><h2>Visão geral</h2><div class="muted">Indicadores calculados a partir dos registos reais da BBR Pay.</div></div><div class="quick-actions"><a class="btn" href="/">＋ Criar produto</a><button class="btn secondary" id="refreshAll">↻ Atualizar dados</button></div></div>
    <div class="grid">
     <div class="stat" style="--tone:#e96722"><small>Receita confirmada</small><strong id="revenue">—</strong><span>Somente compras pagas</span></div>
     <div class="stat" style="--tone:#17a77b"><small>Vendas sucedidas</small><strong id="paidCount">—</strong><span>Pagamentos confirmados</span></div>
@@ -53,7 +53,7 @@
     <div class="stat" style="--tone:#e5a11b"><small>Produtos pendentes</small><strong id="productsPending">—</strong><span>Aguardam moderação</span></div>
     <div class="stat" style="--tone:#64748b"><small>Reembolsos</small><strong id="refundCount">—</strong><span>Pedidos/registos reembolsados</span></div>
    </div>
-   <div class="panel"><div class="panelhead"><h3>📈 Evolução das vendas</h3><select id="chartRange"><option value="7">7 dias</option><option value="30" selected>30 dias</option><option value="90">90 dias</option></select></div><div id="salesChart" class="chart-box"></div></div><div class="panel"><div class="panelhead"><h3>🏆 Produtos mais vendidos</h3></div><div id="topProducts"></div></div><div class="panel"><div class="panelhead"><h3>Vendas recentes</h3><button class="btn secondary" data-goto="sales">Ver todas</button></div><div id="recentSales" class="tablewrap"><div class="empty">A carregar vendas…</div></div></div>
+   <div class="grid" style="margin-top:14px"><div class="stat" style="--tone:#3478e5"><small>Clientes registados</small><strong id="customerCount">—</strong><span>Contas de clientes</span></div><div class="stat" style="--tone:#0b9c87"><small>Vendedores</small><strong id="sellerCount">—</strong><span>Contas de vendedor</span></div><div class="stat" style="--tone:#8b5cf6"><small>Ticket médio</small><strong id="averageTicket">—</strong><span>Vendas pagas em MZN</span></div><div class="stat" style="--tone:#e5a11b"><small>Taxa de sucesso</small><strong id="successRate">—</strong><span>Pagas sobre encomendas</span></div></div><div class="panel"><div class="panelhead"><h3>📈 Evolução das vendas</h3><select id="chartRange"><option value="7">7 dias</option><option value="30" selected>30 dias</option><option value="90">90 dias</option></select></div><div id="salesChart" class="chart-box"></div></div><div class="panel"><div class="panelhead"><h3>🏆 Produtos mais vendidos</h3></div><div id="topProducts"></div></div><div class="panel"><div class="panelhead"><h3>Vendas recentes</h3><button class="btn secondary" data-goto="sales">Ver todas</button></div><div id="recentSales" class="tablewrap"><div class="empty">A carregar vendas…</div></div></div>
   </section>
   <section id="sales" class="page">
    <div class="intro"><div><h2>Vendas detalhadas</h2><div class="muted">Pesquisa e filtra as encomendas registadas.</div></div><button class="btn secondary" id="salesRefresh">↻ Atualizar</button></div>
@@ -157,6 +157,7 @@ async function loadData(){
 function counts(){const paid=allOrders.filter(x=>x.status==="paid"),pending=allOrders.filter(x=>x.status==="pending"||x.status==="processing"),failed=allOrders.filter(x=>["failed","cancelled"].includes(x.status)),refund=allOrders.filter(x=>x.status==="refunded");return{paid,pending,failed,refund,revenue:paid.reduce((n,x)=>n+Number(x.total_amount||0),0)};}
 function renderAll(){
  const s=publicStats||{},set=(id,v)=>$(id).textContent=v;
+ set("customerCount",s.total_customers||0);set("sellerCount",s.total_sellers||0);set("averageTicket",money(s.average_ticket||0));set("successRate",s.total_orders?((s.paid_orders/s.total_orders)*100).toFixed(1)+"%":"0%");
  set("revenue",money(s.paid_revenue));set("paidCount",s.paid_orders||0);set("pendingCount",s.pending_orders||0);set("failedCount",s.failed_orders||0);set("totalCount",s.total_orders||0);set("productsCount",s.approved_products||0);set("productsPending",s.pending_products||0);set("refundCount",s.refunded_orders||0);
  set("financeRevenue",money(s.paid_revenue));set("financePaid",money(s.paid_revenue)+" · "+(s.paid_orders||0)+" vendas");set("financePending",s.pending_orders||0);set("financeFailed",s.failed_orders||0);set("financeRefunds",s.refunded_orders||0);
  set("salesTotal",s.total_orders||0);set("salesPaid",s.paid_orders||0);set("salesPending",s.pending_orders||0);set("salesFailed",s.failed_orders||0);
