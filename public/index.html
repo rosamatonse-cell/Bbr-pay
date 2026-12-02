@@ -355,6 +355,4 @@ async function loadAdmin(){
 // O fluxo Supabase será reativado após configurar o fornecedor de email e/ou Google OAuth.
 async function init(){loadCatalog();$("nameField").classList.remove("hidden");$("signupBtn").classList.remove("hidden");$("loginBtn").textContent="Entrar";$("authMsg").textContent="Entra na tua conta ou cria uma conta gratuita de cliente. As permissões de vendedor e administrador são atribuídas pela BBR Pay.";const {data:{session}}=await sb.auth.getSession();if(session){await refreshSession();}else{show("home");}}init();
 </script>
-<elevenlabs-convai agent-id="agent_7801m8v4r9n9em4t5ceg5xhmvf3z" action-text="Falar com a BBR Pay" start-call-text="Iniciar conversa" end-call-text="Terminar conversa"></elevenlabs-convai>
-<script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
 </body></html>
