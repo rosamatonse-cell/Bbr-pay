@@ -4,7 +4,7 @@ Marketplace de produtos digitais da **BBR INDÚSTRIA**, desenvolvido para Moçam
 
 ## Estado atual
 
-A aplicação está em desenvolvimento ativo. O catálogo público, autenticação, candidatura de vendedores, submissão e moderação de produtos, suporte e áreas administrativas usam dados reais do Supabase. As compras e os pagamentos permanecem desativados até concluir a integração do gateway.
+A aplicação está em desenvolvimento ativo. O catálogo público, autenticação, candidatura de vendedores, submissão e moderação de produtos, suporte e áreas administrativas usam dados reais do Supabase. O catálogo inclui pesquisa, filtros, ordenação por data/preço/nome e detalhes de produto. O painel do vendedor lista os seus produtos, estados de revisão e observações. As compras e os pagamentos permanecem desativados até concluir a integração do gateway.
 
 - Frontend responsivo em português.
 - Supabase Auth para registo e login de compradores.
