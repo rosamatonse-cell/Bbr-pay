@@ -114,12 +114,11 @@ module.exports = async function handleAppwriteAuth(req, res, url) {
   }
 
   if (url.pathname === "/api/auth/google/callback" && req.method === "GET") {
-    const expected = readCookie({ headers: { cookie: req.headers.cookie } }).replace(/^$/, "");
-    const stateCookie = String(req.headers.cookie || "").split(";").map(v => v.trim()).find(v => v.startsWith(OAUTH_STATE_COOKIE + "="));
-    const stateValue = stateCookie ? decodeURIComponent(stateCookie.slice(OAUTH_STATE_COOKIE.length + 1)) : "";
     const clearState = OAUTH_STATE_COOKIE + "=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0";
     const target = new URL("/", process.env.APP_URL || "https://bbr-pay.onrender.com");
     try {
+      const stateCookie = String(req.headers.cookie || "").split(";").map(v => v.trim()).find(v => v.startsWith(OAUTH_STATE_COOKIE + "="));
+      const stateValue = stateCookie ? decodeURIComponent(stateCookie.slice(OAUTH_STATE_COOKIE.length + 1)) : "";
       const state = url.searchParams.get("state") || "";
       const userId = url.searchParams.get("userId") || "";
       const secret = url.searchParams.get("secret") || "";
