@@ -258,7 +258,18 @@ $("closeProductDialog").onclick=()=>$("productDialog").close();
 $("productDialog").addEventListener("click",event=>{if(event.target===$("productDialog"))$("productDialog").close();});
 async function loadCatalog(){
  const root=$("publicProducts");
- if(root)root.innerHTML='<div class="empty-state">O catálogo será apresentado assim que a ligação Appwrite de produtos estiver concluída.</div>';
+ if(!root)return;
+ root.innerHTML='<div class="empty-state">A carregar produtos…</div>';
+ try{
+  const response=await fetch("/api/catalog",{credentials:"same-origin",cache:"no-store"});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||"Não foi possível carregar o catálogo.");
+  publicCatalog=Array.isArray(result.products)?result.products:[];
+  renderCatalog();
+ }catch(error){
+  root.innerHTML='<div class="empty-state">O catálogo está temporariamente indisponível. Tenta novamente mais tarde.</div>';
+  console.error("Catálogo Appwrite:",error.message);
+ }
 }
 $("catalogSearch").addEventListener("input",renderCatalog);
 $("catalogCategory").addEventListener("change",renderCatalog);
