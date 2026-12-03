@@ -7,6 +7,7 @@ const PROJECT = process.env.APPWRITE_PROJECT_ID || "";
 const DATABASE = process.env.APPWRITE_DATABASE_ID || "bbr-pay-db";
 const API_KEY = process.env.APPWRITE_API_KEY || "";
 const COOKIE = "bbr_pay_session";
+const OAUTH_STATE_COOKIE = "bbr_pay_oauth_state";
 const MAX_BODY = 32768;
 
 function client(key) {
@@ -85,6 +86,65 @@ module.exports = async function handleAppwriteAuth(req, res, url) {
   if (!url.pathname.startsWith("/api/auth/")) return false;
   if (!ENDPOINT || !PROJECT || !API_KEY) return send(res, 503, { ok: false, error: "Autenticação Appwrite não configurada no servidor." });
   if (req.method !== "GET" && !sameOrigin(req)) return send(res, 403, { ok: false, error: "Origem não autorizada." });
+
+  if (url.pathname === "/api/auth/google/start" && req.method === "GET") {
+    try {
+      const state = require("node:crypto").randomBytes(32).toString("hex");
+      const appUrl = String(process.env.APP_URL || "https://bbr-pay.onrender.com").replace(/\\/$/, "");
+      const callback = appUrl + "/api/auth/google/callback";
+      const account = new Account(client(API_KEY));
+      const redirectUrl = await account.createOAuth2Token({
+        provider: "google",
+        success: callback,
+        failure: callback,
+        state
+      });
+      res.writeHead(302, {
+        location: redirectUrl,
+        "cache-control": "no-store",
+        "set-cookie": OAUTH_STATE_COOKIE + "=" + encodeURIComponent(state) + "; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=600"
+      });
+      return res.end();
+    } catch (error) {
+      const target = new URL("/", process.env.APP_URL || "https://bbr-pay.onrender.com");
+      target.searchParams.set("oauth", "google_error");
+      res.writeHead(302, { location: target.toString(), "cache-control": "no-store" });
+      return res.end();
+    }
+  }
+
+  if (url.pathname === "/api/auth/google/callback" && req.method === "GET") {
+    const expected = readCookie({ headers: { cookie: req.headers.cookie } }).replace(/^$/, "");
+    const stateCookie = String(req.headers.cookie || "").split(";").map(v => v.trim()).find(v => v.startsWith(OAUTH_STATE_COOKIE + "="));
+    const stateValue = stateCookie ? decodeURIComponent(stateCookie.slice(OAUTH_STATE_COOKIE.length + 1)) : "";
+    const clearState = OAUTH_STATE_COOKIE + "=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0";
+    const target = new URL("/", process.env.APP_URL || "https://bbr-pay.onrender.com");
+    try {
+      const state = url.searchParams.get("state") || "";
+      const userId = url.searchParams.get("userId") || "";
+      const secret = url.searchParams.get("secret") || "";
+      if (!stateValue || state !== stateValue || !userId || !secret || url.searchParams.has("error")) {
+        target.searchParams.set("oauth", "google_error");
+        res.writeHead(302, { location: target.toString(), "cache-control": "no-store", "set-cookie": clearState });
+        return res.end();
+      }
+      const account = new Account(client(API_KEY));
+      const session = await account.createSession({ userId, secret });
+      const user = await new Account(client().setSession(session.secret)).get();
+      await profileFor(user);
+      target.searchParams.set("oauth", "google_success");
+      res.writeHead(302, {
+        location: target.toString(),
+        "cache-control": "no-store",
+        "set-cookie": [cookie(session.secret, 2592000), clearState]
+      });
+      return res.end();
+    } catch (error) {
+      target.searchParams.set("oauth", "google_error");
+      res.writeHead(302, { location: target.toString(), "cache-control": "no-store", "set-cookie": clearState });
+      return res.end();
+    }
+  }
 
   if (url.pathname === "/api/auth/register" && req.method === "POST") {
     try {
