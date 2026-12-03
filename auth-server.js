@@ -1,6 +1,7 @@
 "use strict";
 
 const path = require("node:path");
+const fs = require("node:fs");
 const crypto = require("node:crypto");
 const express = require("express");
 const session = require("express-session");
@@ -232,5 +233,18 @@ app.use((error, _req, res, _next) => {
   res.status(500).json({ ok: false, error: "Erro interno do servidor." });
 });
 
-if (missing.length) console.warn("BBR Pay auth configuration missing:", missing.join(", "));
-app.listen(PORT, "0.0.0.0", () => console.log("BBR Pay auth migration server listening on", PORT));
+async function start() {
+  if (pool) {
+    const schemaPath = path.join(__dirname, "db", "schema-auth.sql");
+    const schema = fs.readFileSync(schemaPath, "utf8");
+    await pool.query(schema);
+    console.log("BBR Pay PostgreSQL auth schema ready.");
+  }
+  if (missing.length) console.warn("BBR Pay auth configuration missing:", missing.join(", "));
+  app.listen(PORT, "0.0.0.0", () => console.log("BBR Pay auth migration server listening on", PORT));
+}
+
+start().catch((error) => {
+  console.error("BBR Pay startup failed:", error.message);
+  process.exit(1);
+});
