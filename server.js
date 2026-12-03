@@ -4,9 +4,12 @@ const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
+const crypto = require("node:crypto");
 
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_DIR = path.resolve(__dirname, "public");
+const RATIXPAY_WEBHOOK_SECRET = process.env.RATIXPAY_WEBHOOK_SECRET || "";
+const MAX_WEBHOOK_BYTES = 256 * 1024;
 
 // Fail fast if an inline browser script has a JavaScript syntax error.
 function validateInlineScripts() {
@@ -46,7 +49,98 @@ function send(res, status, body, contentType = "application/json; charset=utf-8"
   res.end(body);
 }
 
-const server = http.createServer((req, res) => {
+function safeSecretMatch(received, expected) {
+  if (typeof received !== "string" || !expected) return false;
+  const a = Buffer.from(received, "utf8");
+  const b = Buffer.from(expected, "utf8");
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+async function receiveRatixPayWebhook(req, res) {
+  if (!RATIXPAY_WEBHOOK_SECRET) {
+    return send(res, 503, JSON.stringify({
+      ok: false,
+      error: "Webhook não configurado no servidor."
+    }));
+  }
+
+  if (!safeSecretMatch(req.headers["x-webhook-secret"], RATIXPAY_WEBHOOK_SECRET)) {
+    return send(res, 401, JSON.stringify({
+      ok: false,
+      error: "Secret do webhook inválido."
+    }));
+  }
+
+  const contentType = String(req.headers["content-type"] || "").toLowerCase();
+  if (!contentType.includes("application/json")) {
+    return send(res, 415, JSON.stringify({
+      ok: false,
+      error: "Envie o evento em formato application/json."
+    }));
+  }
+
+  let raw = "";
+  let size = 0;
+  try {
+    for await (const chunk of req) {
+      size += chunk.length;
+      if (size > MAX_WEBHOOK_BYTES) {
+        return send(res, 413, JSON.stringify({
+          ok: false,
+          error: "Payload do webhook excede o limite permitido."
+        }));
+      }
+      raw += chunk.toString("utf8");
+    }
+  } catch {
+    return send(res, 400, JSON.stringify({
+      ok: false,
+      error: "Não foi possível ler o payload do webhook."
+    }));
+  }
+
+  let payload;
+  try {
+    payload = JSON.parse(raw);
+  } catch {
+    return send(res, 400, JSON.stringify({
+      ok: false,
+      error: "JSON do webhook inválido."
+    }));
+  }
+
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    return send(res, 400, JSON.stringify({
+      ok: false,
+      error: "O payload deve ser um objeto JSON."
+    }));
+  }
+
+  const eventName = payload.event || payload.type || payload.event_type || payload.name;
+  if (typeof eventName !== "string" || !eventName.trim()) {
+    return send(res, 400, JSON.stringify({
+      ok: false,
+      error: "Evento sem nome. Inclua event, type ou event_type."
+    }));
+  }
+
+  const eventId = payload.id || payload.event_id || payload.data?.id || null;
+  // Do not log customer data, card data, tokens, or the raw payment payload.
+  console.log("[RatixPay webhook received]", JSON.stringify({
+    event: eventName.slice(0, 120),
+    eventId: typeof eventId === "string" || typeof eventId === "number" ? String(eventId).slice(0, 120) : null,
+    receivedAt: new Date().toISOString()
+  }));
+
+  return send(res, 202, JSON.stringify({
+    ok: true,
+    received: true,
+    processed: false,
+    message: "Evento recebido pelo BBR Pay. A confirmação automática de encomendas ainda não está ativada."
+  }));
+}
+
+const server = http.createServer(async (req, res) => {
   let url;
   try {
     url = new URL(req.url, "http://localhost");
@@ -65,6 +159,7 @@ const server = http.createServer((req, res) => {
       status: "online",
       database: "supabase_client",
       payments: "disabled_pending_integration",
+      ratixpayWebhook: RATIXPAY_WEBHOOK_SECRET ? "configured_receiver_only" : "not_configured",
       timestamp: new Date().toISOString()
     });
     res.writeHead(200, {
@@ -76,6 +171,14 @@ const server = http.createServer((req, res) => {
       "permissions-policy": "camera=(), geolocation=(), microphone=(self)"
     });
     return res.end(req.method === "HEAD" ? undefined : payload);
+  }
+
+  if (url.pathname === "/api/webhooks/ratixpay") {
+    if (req.method !== "POST") {
+      res.setHeader("allow", "POST");
+      return send(res, 405, JSON.stringify({ ok: false, error: "Método não permitido." }));
+    }
+    return receiveRatixPayWebhook(req, res);
   }
 
   if (url.pathname === "/api/webhooks/pagar" && req.method === "POST") {
