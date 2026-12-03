@@ -162,7 +162,8 @@ const server = http.createServer(async (req, res) => {
       ok: true,
       app: "BBR Pay",
       status: "online",
-      database: "supabase_client",
+      database: "supabase_data_appwrite_auth_migration",
+      appwriteAuth: process.env.APPWRITE_ENDPOINT && process.env.APPWRITE_PROJECT_ID && process.env.APPWRITE_API_KEY ? "configured" : "not_configured",
       payments: "disabled_pending_integration",
       ratixpayWebhook: RATIXPAY_WEBHOOK_SECRET ? "configured_receiver_only" : "not_configured",
       timestamp: new Date().toISOString()
