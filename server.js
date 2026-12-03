@@ -14,7 +14,7 @@ const MAX_WEBHOOK_BYTES = 256 * 1024;
 // Fail fast if an inline browser script has a JavaScript syntax error.
 function validateInlineScripts() {
   const html = fs.readFileSync(path.join(PUBLIC_DIR, "index.html"), "utf8");
-  const scripts = [...html.matchAll(/<script\\b(?![^>]*\\bsrc\\s*=)[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+  const scripts = [...html.matchAll(/<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script>/gi)];
   scripts.forEach((match, index) => {
     new vm.Script(match[1], { filename: `public/index.html:inline-script-${index + 1}` });
   });
