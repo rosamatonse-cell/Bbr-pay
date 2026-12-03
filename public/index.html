@@ -115,11 +115,8 @@ footer{margin-top:55px;padding:32px 15px;border-top:1px solid #e9eef3;background
 <div id="tab-support" class="tabPanel hidden"><h2>Suporte</h2><div id="adminSupport" class="panel tablewrap">A carregar…</div></div><div id="tab-audit" class="tabPanel hidden"><h2>Registo de atividades</h2><div id="adminAudit" class="panel tablewrap">A carregar…</div></div></div></div></div>
 </section>
 </main><footer>© <span id="year"></span> BBR INDÚSTRIA · BBR Pay</footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-const SUPABASE_URL="https://impdwucwldezwicvxcwb.supabase.co";
-const SUPABASE_KEY="sb_publishable_ubzH7yrkzg8w9TI5TsI5Fw_PRnGswUM";
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let currentUser=null,currentProfile=null,publicCatalog=[];
 const pendingAffiliateCode=(new URLSearchParams(location.search).get("ref")||"").trim().toUpperCase();
@@ -177,8 +174,16 @@ $("signupBtn").onclick=async()=>{
 };
 
 $("logoutBtn").onclick=async()=>{try{await fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"});}finally{currentUser=null;currentProfile=null;$("accountBtn").textContent="Entrar";show("home");}};
-async function refreshSession(){const response=await fetch("/api/auth/me",{credentials:"same-origin"});if(!response.ok){currentUser=null;currentProfile=null;$("accountBtn").textContent="Entrar";show("auth");return;}const session=await response.json();const user=session.user;currentUser=user;const profile=session.profile;currentProfile=profile;if(!profile){show("auth");authMessage("Não foi possível carregar o perfil Appwrite desta conta.","error");return;} $("accountBtn").textContent="A minha conta";await attachPendingAffiliateReferral();$("welcome").textContent="Olá, "+(profile?.full_name||(user.phone||user.email));$("roleNotice").textContent="Tipo de conta: "+(profile?.role||"buyer")+".";
-$("buyerArea").classList.toggle("hidden",profile.role!=="buyer");$("affiliateArea").classList.toggle("hidden",!["buyer","seller"].includes(profile.role));if(["buyer","seller"].includes(profile.role))await loadAffiliateArea();$("sellerApplyWrap").classList.toggle("hidden",profile.role!=="buyer");$("sellerArea").classList.toggle("hidden",profile.role!=="seller");$("adminArea").classList.toggle("hidden",profile.role!=="admin"&&profile.role!=="support");if(profile.role==="admin"||profile.role==="support"){await loadAdmin();if(profile.role==="support"){document.querySelectorAll(".side [data-tab]").forEach(btn=>{btn.hidden=btn.dataset.tab!=="support";});document.querySelectorAll(".tabPanel").forEach(panel=>panel.classList.add("hidden"));$("tab-support").classList.remove("hidden");document.querySelectorAll(".side button").forEach(btn=>btn.classList.toggle("active",btn.dataset.tab==="support"));}}if(profile.role==="seller"){await loadMyProducts();}if(profile.role==="buyer")await loadMyOrders();show("workspace");}
+async function refreshSession(){
+ const response=await fetch("/api/auth/me",{credentials:"same-origin"});
+ if(!response.ok){currentUser=null;currentProfile=null;$("accountBtn").textContent="Entrar";show("auth");return;}
+ const session=await response.json();currentUser=session.user;currentProfile=session.profile;
+ if(!currentProfile){show("auth");authMessage("Conta criada, mas o perfil Appwrite não foi carregado. Contacta o suporte.","error");return;}
+ $("accountBtn").textContent="A minha conta";
+ $("welcome").textContent="Olá, "+(currentProfile.full_name||currentUser.email);
+ $("roleNotice").textContent="Sessão Appwrite ativa · "+(currentProfile.role||"buyer")+". Os módulos da conta estão a ser ligados à nova base de dados.";
+ show("workspace");
+}
 async function loadAffiliateArea(){
  const status=$("affiliateStatus"),wrap=$("affiliateLinkWrap"),list=$("myAffiliateCommissions");
  const {data:affiliate,error}=await sb.from("affiliate_profiles").select("affiliate_code,status").eq("user_id",currentUser.id).maybeSingle();
@@ -251,9 +256,8 @@ function openProductDetails(id){
 $("closeProductDialog").onclick=()=>$("productDialog").close();
 $("productDialog").addEventListener("click",event=>{if(event.target===$("productDialog"))$("productDialog").close();});
 async function loadCatalog(){
- const {data,error}=await sb.from("products").select("id,title,description,product_type,price_mzn,cover_path,created_at").eq("status","approved").order("created_at",{ascending:false});
- const root=$("publicProducts");if(error){root.innerHTML='<div class="empty-state">Não foi possível carregar o catálogo.</div>';return;}
- publicCatalog=data||[];await Promise.all(publicCatalog.map(async p=>{if(p.cover_path){const {data:signed}=await sb.storage.from("bbr-product-covers").getPublicUrl(p.cover_path);p.cover_url=signed?.publicUrl||null;}}));renderCatalog();
+ const root=$("publicProducts");
+ if(root)root.innerHTML='<div class="empty-state">O catálogo será apresentado assim que a ligação Appwrite de produtos estiver concluída.</div>';
 }
 $("catalogSearch").addEventListener("input",renderCatalog);
 $("catalogCategory").addEventListener("change",renderCatalog);
