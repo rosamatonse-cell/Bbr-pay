@@ -1,6 +1,6 @@
 "use strict";
 
-const { Client, Account, TablesDB, ID, Permission, Role } = require("node-appwrite");
+const { Client, Account, TablesDB, ID, Permission, Role, OAuthProvider } = require("node-appwrite");
 
 const ENDPOINT = process.env.APPWRITE_ENDPOINT || "";
 const PROJECT = process.env.APPWRITE_PROJECT_ID || "";
@@ -90,11 +90,11 @@ module.exports = async function handleAppwriteAuth(req, res, url) {
   if (url.pathname === "/api/auth/google/start" && req.method === "GET") {
     try {
       const state = require("node:crypto").randomBytes(32).toString("hex");
-      const appUrl = String(process.env.APP_URL || "https://bbr-pay.onrender.com").replace(/\\/$/, "");
+      const appUrl = String(process.env.APP_URL || "https://bbr-pay.onrender.com").replace(/\/$/, "");
       const callback = appUrl + "/api/auth/google/callback";
       const account = new Account(client(API_KEY));
       const redirectUrl = await account.createOAuth2Token({
-        provider: "google",
+        provider: OAuthProvider.Google,
         success: callback,
         failure: callback,
         state
