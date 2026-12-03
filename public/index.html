@@ -453,6 +453,6 @@ document.querySelectorAll("[data-seller]").forEach(btn=>btn.onclick=async()=>{
  });
 }
 // Autenticação e perfis são geridos pelo Appwrite.
-async function init(){loadCatalog();$("signupBtn").classList.remove("hidden");$("loginBtn").textContent="Entrar";$("authMsg").textContent="Entra com e-mail e palavra-passe através do Appwrite.";const response=await fetch("/api/auth/me",{credentials:"same-origin"});if(response.ok){await refreshSession();}else{show("home");}}init();
+async function init(){loadCatalog();$("signupBtn").classList.remove("hidden");$("loginBtn").textContent="Entrar";$("authMsg").textContent="Entra ou cria a tua conta com e-mail e palavra-passe através do Appwrite.";const response=await fetch("/api/auth/me",{credentials:"same-origin"});if(response.ok){await refreshSession();}else{show("auth");}}init();
 </script>
 </body></html>
