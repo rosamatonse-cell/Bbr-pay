@@ -5,6 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const crypto = require("node:crypto");
+const { Client, TablesDB, Query } = require("node-appwrite");
 const handleAppwriteAuth = require("./appwrite-auth");
 
 const PORT = Number(process.env.PORT || 3000);
@@ -151,6 +152,39 @@ const server = http.createServer(async (req, res) => {
 
   if (url.pathname.startsWith("/api/auth/")) {
     return handleAppwriteAuth(req, res, url);
+  }
+
+  if (url.pathname === "/api/catalog" && req.method === "GET") {
+    try {
+      const endpoint = process.env.APPWRITE_ENDPOINT;
+      const project = process.env.APPWRITE_PROJECT_ID;
+      const key = process.env.APPWRITE_API_KEY;
+      const database = process.env.APPWRITE_DATABASE_ID || "bbr-pay-db";
+      if (!endpoint || !project || !key) {
+        return send(res, 503, JSON.stringify({ ok: false, error: "Catálogo Appwrite não configurado." }));
+      }
+      const appwrite = new Client().setEndpoint(endpoint).setProject(project).setKey(key);
+      const db = new TablesDB(appwrite);
+      const result = await db.listRows({
+        databaseId: database,
+        tableId: "products",
+        queries: [Query.equal("status", ["approved"]), Query.limit(100)]
+      });
+      const products = (result.rows || []).map(row => ({
+        id: row.$id,
+        title: row.title || "",
+        description: row.description || "",
+        product_type: row.product_type || "other",
+        price_mzn: Number(row.price_mzn || 0),
+        status: row.status,
+        created_at: row.created_at || row.$createdAt,
+        cover_url: null
+      }));
+      return send(res, 200, JSON.stringify({ ok: true, products }));
+    } catch (error) {
+      console.error("[Appwrite catalog]", error.message);
+      return send(res, 502, JSON.stringify({ ok: false, error: "Não foi possível carregar o catálogo Appwrite." }));
+    }
   }
 
   if (url.pathname === "/api/health") {
