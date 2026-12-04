@@ -5,6 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const crypto = require("node:crypto");
+const { handleMcpRequest } = require("./mcp");
 
 const PORT = Number(process.env.PORT || 3000);
 const PUBLIC_DIR = path.resolve(__dirname, "public");
@@ -146,6 +147,10 @@ const server = http.createServer(async (req, res) => {
     url = new URL(req.url, "http://localhost");
   } catch {
     return send(res, 400, JSON.stringify({ ok: false, error: "Pedido inválido." }));
+  }
+
+  if (url.pathname === "/mcp") {
+    return handleMcpRequest(req, res);
   }
 
   if (url.pathname === "/api/health") {
