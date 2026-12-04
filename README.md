@@ -68,3 +68,29 @@ Quando uma encomenda é validada e passa para `paid`, o trigger da base de dados
 ## Deploy
 
 O serviço Render `bbr-pay` serve frontend e backend na mesma origem. O plano gratuito pode suspender o serviço por inatividade e não deve ser considerado infraestrutura de pagamento de produção com SLA.
+
+## BBR Pay Universal MCP (fase inicial)
+
+O endpoint MCP remoto é `POST /mcp` e usa o transporte Streamable HTTP em modo stateless. Nesta primeira fase, o servidor expõe apenas operações de consulta:
+
+- `bbr_health`: estado operacional não sensível do marketplace e do MCP.
+- `bbr_search_public_products`: pesquisa no catálogo de produtos aprovados.
+- Recurso `bbr://status`: resumo não sensível do estado do serviço.
+
+### Configuração no Render
+
+Adicionar estas variáveis privadas no serviço `bbr-pay`:
+
+- `BBR_MCP_API_KEY`: token longo e aleatório para autenticar os clientes MCP.
+- `SUPABASE_URL`: URL do projeto Supabase.
+- `SUPABASE_ANON_KEY`: chave publishable/anon do Supabase.
+
+Não colocar tokens reais no Git, no frontend ou em mensagens. O endpoint responde 503 até `BBR_MCP_API_KEY` estar configurada e exige `Authorization: Bearer <token>` em cada pedido.
+
+### Exemplo de cliente MCP
+
+Configurar o cliente compatível com MCP para usar o endereço remoto `https://SEU-DOMINIO/mcp` e fornecer o token por um gestor de segredos do próprio cliente. Não colar o token em ficheiros partilhados.
+
+### Limites desta fase
+
+Ainda não existem ferramentas para editar código, alterar dados, administrar contas, publicar aplicações ou executar deploys. Essas capacidades serão acrescentadas por etapas, com permissões separadas, registos de auditoria, backups e confirmação humana para operações sensíveis. O MCP não ativa nem altera pagamentos; a integração do gateway continua separada e desativada até validação oficial.
