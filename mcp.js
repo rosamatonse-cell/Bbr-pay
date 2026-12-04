@@ -129,7 +129,7 @@ async function searchPublicProducts(args) {
   url.searchParams.set("status", "eq.approved");
   url.searchParams.set("order", "created_at.desc");
   url.searchParams.set("limit", String(Math.max(1, Math.min(20, Number(args.limit) || 10))));
-  if (args.query) url.searchParams.set("title", "ilike.*" + String(args.query).slice(0,80).replace(/[^\\p{L}\\p{N}\\s-]/gu,"") + "*");
+  if (args.query) url.searchParams.set("title", "ilike.*" + String(args.query).slice(0,80).replace(/[^\p{L}\p{N}\s-]/gu,"") + "*");
   if (["ebook","course","template","other"].includes(args.category)) url.searchParams.set("product_type", "eq." + args.category);
   const response = await fetch(url, { headers: { apikey: key, authorization: "Bearer " + key }, signal: AbortSignal.timeout(10000) });
   if (!response.ok) throw new Error("Consulta do catálogo falhou (HTTP " + response.status + ").");
@@ -144,7 +144,7 @@ async function callTool(name, a = {}) {
     case "bbr_repo_info": return gh("GET", root);
     case "bbr_list_branches": return gh("GET", root + "/branches?per_page=100");
     case "bbr_create_branch": {
-      const branch = branchName(BRANCH_PREFIX + String(a.name || "").replace(/^ai-workspace\\//,"").replace(/[^a-zA-Z0-9._/-]/g,"-"));
+      const branch = branchName(BRANCH_PREFIX + String(a.name || "").replace(/^ai-workspace\//,"").replace(/[^a-zA-Z0-9._/-]/g,"-"));
       const base = String(a.from || "main");
       const ref = await gh("GET", root + "/git/ref/heads/" + encodeURIComponent(base));
       return gh("POST", root + "/git/refs", { ref:"refs/heads/" + branch, sha:ref.object.sha });
@@ -157,7 +157,7 @@ async function callTool(name, a = {}) {
       const branch = branchName(a.branch);
       const data = await gh("GET", root + "/contents/" + repoPath(a.path) + "?ref=" + encodeURIComponent(branch));
       if (data.encoding !== "base64" || !data.content) return data;
-      return { path:data.path, sha:data.sha, content:Buffer.from(data.content.replace(/\\n/g,""),"base64").toString("utf8") };
+      return { path:data.path, sha:data.sha, content:Buffer.from(data.content.replace(/\n/g,""),"base64").toString("utf8") };
     }
     case "bbr_create_file":
     case "bbr_update_file": {
@@ -200,8 +200,8 @@ async function callTool(name, a = {}) {
     case "bbr_search_issues": return gh("GET", "/search/issues?q=" + encodeURIComponent(String(a.query||"") + " repo:" + OWNER + "/" + REPO));
     case "bbr_create_directory": {
       const branch = branchName(a.branch);
-      const path = repoPath(a.path).replace(/\\/$/,"") + "/README.md";
-      return gh("PUT", root + "/contents/" + path, { message:String(a.message||"Create project directory"), content:Buffer.from("Directory managed through BBR Pay Universal MCP.\\n").toString("base64"), branch });
+      const path = repoPath(a.path).replace(/\/$/,"") + "/README.md";
+      return gh("PUT", root + "/contents/" + path, { message:String(a.message||"Create project directory"), content:Buffer.from("Directory managed through BBR Pay Universal MCP.\n").toString("base64"), branch });
     }
     case "bbr_get_latest_commit": return gh("GET", root + "/commits/" + encodeURIComponent(branchName(a.branch)));
     case "bbr_get_file_history": return gh("GET", root + "/commits?path=" + encodeURIComponent(repoPath(a.path)) + "&sha=" + encodeURIComponent(branchName(a.branch)) + "&per_page=30");
@@ -223,7 +223,7 @@ async function handleMcpRequest(req, res) {
   if (origin && !allowed.includes(origin)) return json(res,403,{ok:false,error:"Origem não autorizada."});
   const master = process.env.BBR_MCP_API_KEY || "";
   const clientKeys = (()=>{ try{return JSON.parse(process.env.BBR_MCP_CLIENT_KEYS||"{}");}catch{return {};}})();
-  const bearer = String(req.headers.authorization||"").replace(/^Bearer\\s+/i,"");
+  const bearer = String(req.headers.authorization||"").replace(/^Bearer\s+/i,"");
   const client = Object.entries(clientKeys).find(([_,entry])=>safeEqual(bearer,typeof entry==="string"?entry:entry.key));
   const authenticated = safeEqual(bearer,master) || !!client;
   if (!authenticated) { res.setHeader("www-authenticate","Bearer"); return json(res,401,{ok:false,error:"Token MCP inválido ou ausente."}); }
