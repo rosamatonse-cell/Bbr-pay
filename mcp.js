@@ -65,7 +65,7 @@ function branchName(value) {
 }
 function gitRef(value) {
   const ref = String(value || "main").trim();
-  if (!ref || ref.length > 200 || ref.startsWith("-") || ref.includes("..") || ref.includes("@{") || /[\\s~^:?*\\[\\]\\\\]/.test(ref)) {
+  if (!ref || ref.length > 200 || ref.startsWith("-") || ref.includes("..") || ref.includes("@{") || /\\s|~|\\^|:|\\?|\\*|\\[|\\]|\\\\/.test(ref)) {
     throw new Error("Referência Git inválida.");
   }
   return ref;
@@ -191,7 +191,10 @@ async function callTool(name, a = {}) {
     }
     case "bbr_list_pull_requests": return gh("GET", root + "/pulls?state=" + (["open","closed","all"].includes(a.state)?a.state:"open") + "&per_page=100");
     case "bbr_get_pull_request": return gh("GET", root + "/pulls/" + Number(a.number));
-    case "bbr_merge_pull_request": return gh("PUT", root + "/pulls/" + Number(a.number) + "/merge", { merge_method:["merge","squash","rebase"].includes(a.method)?a.method:"squash" });
+    case "bbr_merge_pull_request": {
+      if (process.env.BBR_MCP_ALLOW_MERGE !== "true") throw new Error("Integração automática bloqueada por segurança. Revê e integra o pull request no GitHub como proprietário.");
+      return gh("PUT", root + "/pulls/" + Number(a.number) + "/merge", { merge_method:["merge","squash","rebase"].includes(a.method)?a.method:"squash" });
+    }
     case "bbr_list_issues": return gh("GET", root + "/issues?state=" + (["open","closed","all"].includes(a.state)?a.state:"open") + "&per_page=100");
     case "bbr_create_issue": return gh("POST", root + "/issues", { title:requiredString(a.title,"Título",200), body:String(a.body||""), labels:Array.isArray(a.labels)?a.labels:[] });
     case "bbr_comment_issue": return gh("POST", root + "/issues/" + Number(a.number) + "/comments", { body:requiredString(a.body,"Comentário",5000) });
