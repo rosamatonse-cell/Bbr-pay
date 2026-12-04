@@ -63,6 +63,13 @@ function branchName(value) {
   }
   return branch;
 }
+function gitRef(value) {
+  const ref = String(value || "main").trim();
+  if (!ref || ref.length > 200 || ref.startsWith("-") || ref.includes("..") || ref.includes("@{") || /[\\s~^:?*\\[\\]\\\\]/.test(ref)) {
+    throw new Error("Referência Git inválida.");
+  }
+  return ref;
+}
 function repoPath(value) {
   const p = String(value || "").replace(/^\/+/, "");
   if (!p || p.length > 240 || p.split("/").some(x => !x || x === "." || x === "..")) throw new Error("Caminho de ficheiro inválido.");
@@ -177,7 +184,7 @@ async function callTool(name, a = {}) {
       const branch = branchName(a.branch);
       return gh("DELETE", root + "/contents/" + repoPath(a.path), { message:requiredString(a.message,"Mensagem",200), sha:requiredString(a.sha,"SHA",100), branch });
     }
-    case "bbr_list_commits": return gh("GET", root + "/commits?sha=" + encodeURIComponent(branchName(a.branch || "ai-workspace/default")) + "&per_page=" + Math.min(100,Math.max(1,Number(a.limit)||20)));
+    case "bbr_list_commits": return gh("GET", root + "/commits?sha=" + encodeURIComponent(gitRef(a.branch || "main")) + "&per_page=" + Math.min(100,Math.max(1,Number(a.limit)||20)));
     case "bbr_create_pull_request": {
       const head = branchName(a.head);
       return gh("POST", root + "/pulls", { title:requiredString(a.title,"Título",200), body:String(a.body||""), head, base:String(a.base||"main") });
@@ -195,7 +202,7 @@ async function callTool(name, a = {}) {
     case "bbr_list_releases": return gh("GET", root + "/releases?per_page=100");
     case "bbr_create_release": return gh("POST", root + "/releases", { tag_name:requiredString(a.tag_name,"Tag",100), name:String(a.name||a.tag_name), body:String(a.body||""), target_commitish:branchName(a.target_commitish||"ai-workspace/release"), draft:a.draft!==false, prerelease:false });
     case "bbr_list_tags": return gh("GET", root + "/tags?per_page=100");
-    case "bbr_compare_branches": return gh("GET", root + "/compare/" + encodeURIComponent(a.base) + "..." + encodeURIComponent(a.head));
+    case "bbr_compare_branches": return gh("GET", root + "/compare/" + encodeURIComponent(gitRef(a.base)) + "..." + encodeURIComponent(gitRef(a.head)));
     case "bbr_search_code": return gh("GET", "/search/code?q=" + encodeURIComponent(String(a.query||"") + " repo:" + OWNER + "/" + REPO));
     case "bbr_search_issues": return gh("GET", "/search/issues?q=" + encodeURIComponent(String(a.query||"") + " repo:" + OWNER + "/" + REPO));
     case "bbr_create_directory": {
@@ -203,8 +210,8 @@ async function callTool(name, a = {}) {
       const path = repoPath(a.path).replace(/\/$/,"") + "/README.md";
       return gh("PUT", root + "/contents/" + path, { message:String(a.message||"Create project directory"), content:Buffer.from("Directory managed through BBR Pay Universal MCP.\n").toString("base64"), branch });
     }
-    case "bbr_get_latest_commit": return gh("GET", root + "/commits/" + encodeURIComponent(branchName(a.branch)));
-    case "bbr_get_file_history": return gh("GET", root + "/commits?path=" + encodeURIComponent(repoPath(a.path)) + "&sha=" + encodeURIComponent(branchName(a.branch)) + "&per_page=30");
+    case "bbr_get_latest_commit": return gh("GET", root + "/commits/" + encodeURIComponent(gitRef(a.branch || "main")));
+    case "bbr_get_file_history": return gh("GET", root + "/commits?path=" + encodeURIComponent(repoPath(a.path)) + "&sha=" + encodeURIComponent(gitRef(a.branch || "main")) + "&per_page=30");
     case "bbr_create_tag": {
       const branch = branchName(a.branch);
       const ref = await gh("GET", root + "/git/ref/heads/" + encodeURIComponent(branch));
