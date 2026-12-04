@@ -68,3 +68,41 @@ Quando uma encomenda é validada e passa para `paid`, o trigger da base de dados
 ## Deploy
 
 O serviço Render `bbr-pay` serve frontend e backend na mesma origem. O plano gratuito pode suspender o serviço por inatividade e não deve ser considerado infraestrutura de pagamento de produção com SLA.
+
+## BBR Pay Universal MCP — núcleo de desenvolvimento
+
+O endpoint remoto é `POST /mcp`. O MCP disponibiliza ferramentas de consulta e de desenvolvimento ligadas ao repositório GitHub configurado.
+
+### Ferramentas disponíveis nesta versão
+
+- Estado e informações do projeto; pesquisa do catálogo público.
+- Listar e criar branches de trabalho.
+- Listar pastas, ler, criar, atualizar e remover ficheiros.
+- Histórico e comparação de código; pesquisa de código e tarefas.
+- Criar e acompanhar issues e comentários.
+- Criar, consultar e integrar pull requests.
+- Consultar, executar e repetir workflows de CI/CD.
+- Consultar tags e releases e preparar versões.
+
+As alterações de código são feitas em branches com prefixo `ai-workspace/`, para permitir que qualquer cliente MCP autorizado desenvolva e proponha alterações sem escrever diretamente na branch principal. O servidor valida o scope de escrita por cliente.
+
+### Variáveis necessárias no Render
+
+- `BBR_MCP_API_KEY`: chave administrativa do MCP.
+- `BBR_MCP_CLIENT_KEYS`: objeto JSON com chaves separadas e scopes `read` e `write` por cliente IA.
+- `BBR_GITHUB_TOKEN`: token GitHub fine-grained com permissões necessárias no repositório.
+- `BBR_GITHUB_REPO`: repositório autorizado (por padrão `rosamatonse-cell/Bbr-pay`).
+- `BBR_MCP_ALLOWED_ORIGINS`: origens web autorizadas, separadas por vírgula, se clientes enviarem Origin.
+- `SUPABASE_URL` e `SUPABASE_ANON_KEY`: leitura do catálogo público.
+
+Nunca guardar tokens reais no Git ou no frontend. O token GitHub deve ter acesso apenas ao repositório pretendido e às permissões necessárias. A API GitHub permite criar e atualizar ficheiros com permissões Contents write; workflows podem exigir permissões adicionais. <https://docs.github.com/en/rest/repos/contents>
+
+### Ligar clientes MCP
+
+Usa o endereço `https://SEU-DOMINIO/mcp` e uma chave própria para cada cliente. Um cliente com scope `write` pode criar branches, editar código e abrir pull requests. Clientes sem esse scope ficam limitados à leitura.
+
+O protocolo MCP permite aos clientes descobrir e invocar ferramentas; cada cliente externo tem de suportar MCP e ser autorizado individualmente. <https://modelcontextprotocol.io/specification/2025-03-26>
+
+### Limites
+
+O núcleo de desenvolvimento está ligado ao GitHub. Deploy automático, gestão de base de dados, integrações Lovable/Base44 e execução de aplicações serão acrescentados como conectores próprios; não são simulados por ferramentas genéricas. Pagamentos continuam separados e desativados até validação do gateway.
