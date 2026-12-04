@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const crypto = require("node:crypto");
-const { Client, TablesDB, Query } = require("node-appwrite");
+const { Client, Account, TablesDB, Query } = require("node-appwrite");
 const handleAppwriteAuth = require("./appwrite-auth");
 
 const PORT = Number(process.env.PORT || 3000);
@@ -152,6 +152,34 @@ const server = http.createServer(async (req, res) => {
 
   if (url.pathname.startsWith("/api/auth/")) {
     return handleAppwriteAuth(req, res, url);
+  }
+
+  if (url.pathname === "/api/admin/stats" && req.method === "GET") {
+    try {
+      const endpoint=process.env.APPWRITE_ENDPOINT, project=process.env.APPWRITE_PROJECT_ID, key=process.env.APPWRITE_API_KEY;
+      if(!endpoint||!project||!key) return send(res,503,JSON.stringify({ok:false,error:"Appwrite não configurado."}));
+      const cookies=String(req.headers.cookie||"").split(";").map(x=>x.trim());
+      const token=cookies.find(x=>x.startsWith("bbr_pay_session="));
+      if(!token) return send(res,401,JSON.stringify({ok:false,error:"Inicia sessão administrativa."}));
+      const secret=decodeURIComponent(token.slice("bbr_pay_session=".length));
+      const sessionClient=new Client().setEndpoint(endpoint).setProject(project).setSession(secret);
+      const user=await new Account(sessionClient).get();
+      const db=new TablesDB(new Client().setEndpoint(endpoint).setProject(project).setKey(key));
+      const profile=await db.getRow({databaseId:process.env.APPWRITE_DATABASE_ID||"bbr-pay-db",tableId:"profiles",rowId:user.$id});
+      if(profile.role!=="admin") return send(res,403,JSON.stringify({ok:false,error:"Acesso reservado à administração."}));
+      const databaseId=process.env.APPWRITE_DATABASE_ID||"bbr-pay-db";
+      const count=async(tableId,queries=[])=>{const x=await db.listRows({databaseId,tableId,queries:[...queries,Query.limit(1)]});return Number(x.total||0);};
+      const [customers,sellers,orders,paid,pending,failed,refunded,approvedProducts,pendingProducts]=await Promise.all([
+        count("profiles",[Query.equal("role",["buyer"])]),count("profiles",[Query.equal("role",["seller"])]),
+        count("orders"),count("orders",[Query.equal("status",["paid"])]),count("orders",[Query.equal("status",["pending"])]),
+        count("orders",[Query.equal("status",["failed"])]),count("orders",[Query.equal("status",["refunded"])]),
+        count("products",[Query.equal("status",["approved"])]),count("products",[Query.equal("status",["pending"])])
+      ]);
+      return send(res,200,JSON.stringify({ok:true,total_customers:customers,total_sellers:sellers,total_orders:orders,paid_orders:paid,pending_orders:pending,failed_orders:failed,refunded_orders:refunded,approved_products:approvedProducts,pending_products:pendingProducts,paid_revenue:0,average_ticket:0,success_rate:orders?((paid/orders)*100).toFixed(1)+"%":"0%",sales_by_day:[],top_products:[]}));
+    } catch(error) {
+      console.error("[Appwrite admin stats]",error.message);
+      return send(res,401,JSON.stringify({ok:false,error:"Sessão Appwrite inválida ou perfil administrativo indisponível."}));
+    }
   }
 
   if (url.pathname === "/api/catalog" && req.method === "GET") {
