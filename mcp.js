@@ -74,6 +74,7 @@ function requiredString(value, name, max = 20000) {
 }
 const tools = [
   ["bbr_health","Consultar estado do BBR Pay",{}, "read"],
+  ["bbr_search_public_products","Pesquisar produtos digitais aprovados",{query:"string",category:"string",limit:"integer"}, "read"],
   ["bbr_repo_info","Consultar informações do repositório",{}, "read"],
   ["bbr_list_branches","Listar branches",{}, "read"],
   ["bbr_create_branch","Criar branch de trabalho",{name:"string",from:"string"}, "write"],
