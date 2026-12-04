@@ -135,74 +135,46 @@
   <section id="awards" class="page"><div class="intro"><div><h2>Premiações</h2><div class="muted">Reconhecimento e campanhas para parceiros.</div></div></div><div class="panel"><h3>Programa de premiações</h3><div class="notice">Este módulo ainda não está operacional. Critérios, elegibilidade e prémios precisam de ser definidos antes de qualquer atribuição.</div></div></section>
  </main>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL="https://impdwucwldezwicvxcwb.supabase.co";
-const SUPABASE_KEY="sb_publishable_ubzH7yrkzg8w9TI5TsI5Fw_PRnGswUM";
-const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-let allOrders=[],allProducts=[],adminUser=null;
+let publicStats=null;
 const money=n=>Number(n||0).toLocaleString("pt-MZ",{style:"currency",currency:"MZN"});
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const statusLabel=s=>({paid:"Sucedida",pending:"Pendente",failed:"Falhou",cancelled:"Cancelada",refunded:"Reembolsada",processing:"Em processamento"})[s]||s||"—";
-const badge=s=>'<span class="badge '+esc(s)+'">'+esc(statusLabel(s))+'</span>';
-function showError(msg){$("loginMsg").textContent=msg;}
-let publicStats=null;
-async function loadData(){
- const {data,error}=await sb.rpc("bbr_public_dashboard_stats");
- if(error) throw new Error("Não foi possível carregar os indicadores: "+error.message);
- publicStats=data||{};
- allOrders=[];allProducts=[];
- renderAll();
- $("recentSales").innerHTML='<div class="notice">Os dados individuais de clientes e encomendas continuam protegidos. Este painel público apresenta apenas indicadores agregados.</div>';
- $("salesTable").innerHTML='<div class="notice">A consulta de encomendas individuais será ativada através de sessão administrativa protegida.</div>';
-}
-function counts(){const paid=allOrders.filter(x=>x.status==="paid"),pending=allOrders.filter(x=>x.status==="pending"||x.status==="processing"),failed=allOrders.filter(x=>["failed","cancelled"].includes(x.status)),refund=allOrders.filter(x=>x.status==="refunded");return{paid,pending,failed,refund,revenue:paid.reduce((n,x)=>n+Number(x.total_amount||0),0)};}
 function renderAll(){
- const s=publicStats||{},set=(id,v)=>$(id).textContent=v;
- set("customerCount",s.total_customers||0);set("sellerCount",s.total_sellers||0);set("averageTicket",money(s.average_ticket||0));set("successRate",s.total_orders?((s.paid_orders/s.total_orders)*100).toFixed(1)+"%":"0%");
- set("revenue",money(s.paid_revenue));set("paidCount",s.paid_orders||0);set("pendingCount",s.pending_orders||0);set("failedCount",s.failed_orders||0);set("totalCount",s.total_orders||0);set("productsCount",s.approved_products||0);set("productsPending",s.pending_products||0);set("refundCount",s.refunded_orders||0);
- set("financeRevenue",money(s.paid_revenue));set("financePaid",money(s.paid_revenue)+" · "+(s.paid_orders||0)+" vendas");set("financePending",s.pending_orders||0);set("financeFailed",s.failed_orders||0);set("financeRefunds",s.refunded_orders||0);
+ const s=publicStats||{},set=(id,v)=>{const el=$(id);if(el)el.textContent=v;};
+ set("customerCount",s.total_customers||0);set("sellerCount",s.total_sellers||0);
+ set("averageTicket",money(s.average_ticket||0));set("successRate",s.success_rate||"0%");
+ set("revenue",money(s.paid_revenue||0));set("paidCount",s.paid_orders||0);
+ set("pendingCount",s.pending_orders||0);set("failedCount",s.failed_orders||0);
+ set("totalCount",s.total_orders||0);set("productsCount",s.approved_products||0);
+ set("productsPending",s.pending_products||0);set("refundCount",s.refunded_orders||0);
+ set("financeRevenue",money(s.paid_revenue||0));set("financePaid",money(s.paid_revenue||0)+" · "+(s.paid_orders||0)+" vendas");
+ set("financePending",s.pending_orders||0);set("financeFailed",s.failed_orders||0);set("financeRefunds",s.refunded_orders||0);
  set("salesTotal",s.total_orders||0);set("salesPaid",s.paid_orders||0);set("salesPending",s.pending_orders||0);set("salesFailed",s.failed_orders||0);
- set("reportTotal",s.total_orders||0);set("reportRevenue",money(s.paid_revenue));set("reportRate",s.total_orders?((s.paid_orders/s.total_orders)*100).toFixed(1)+"%":"0%");set("reportRefunds",s.refunded_orders||0);
+ set("reportTotal",s.total_orders||0);set("reportRevenue",money(s.paid_revenue||0));set("reportRate",s.success_rate||"0%");set("reportRefunds",s.refunded_orders||0);
  const daily=s.sales_by_day||[],top=s.top_products||[];
  $("reportDaily").innerHTML=daily.length?'<table><thead><tr><th>Data</th><th>Vendas pagas</th><th>Receita confirmada</th></tr></thead><tbody>'+daily.slice().reverse().map(d=>'<tr><td>'+esc(d.day)+'</td><td>'+Number(d.paid_orders||0)+'</td><td>'+money(d.paid_revenue||0)+'</td></tr>').join("")+'</tbody></table>':'<div class="empty">Sem dados diários disponíveis.</div>';
  $("reportProducts").innerHTML=top.length?top.map((p,i)=>'<div class="top-product"><div><b>'+(i+1)+'. '+esc(p.title)+'</b><small>'+Number(p.units_sold||0)+' unidade(s)</small></div><b>'+money(p.revenue)+'</b></div>').join(""):'<div class="empty">Ainda não há produtos vendidos.</div>';
- const range=Number($("chartRange")?.value||30);drawSalesChart(daily.slice(-range));drawTopProducts(top);
+ drawSalesChart(daily.slice(-Number($("chartRange")?.value||30)));drawTopProducts(top);
 }
-function orderRows(rows){
- if(!rows.length)return '<div class="empty">Não existem vendas para apresentar.</div>';
- return '<table><thead><tr><th>ID venda</th><th>Data</th><th>Estado</th><th>Valor</th><th>Cliente</th><th>Produto</th></tr></thead><tbody>'+rows.map(o=>{
- const items=(o.order_items||[]).map(i=>i.product_title||i.products?.title).filter(Boolean).join(", ")||"Produto digital";
- const client=o.profiles?.full_name||o.profiles?.email||("Conta "+String(o.buyer_id||"").slice(0,8));
- return '<tr><td><b>'+esc(o.order_number||o.id.slice(0,10))+'</b></td><td>'+new Date(o.created_at).toLocaleString("pt-MZ")+'</td><td>'+badge(o.status)+'</td><td><b>'+money(o.total_amount)+'</b></td><td>'+esc(client)+'</td><td>'+esc(items)+'</td></tr>';
- }).join("")+'</tbody></table>';
+function drawSalesChart(rows){const root=$("salesChart");if(!root)return;if(!rows.length){root.innerHTML='<div class="empty">Ainda não existem vendas pagas neste período.</div>';return;}const w=640,h=190,l=34,ph=h-42,max=Math.max(1,...rows.map(x=>Number(x.paid_orders||0)));const pts=rows.map((x,i)=>({x:l+i*(w-l-12)/Math.max(1,rows.length-1),y:10+ph-(Number(x.paid_orders||0)/max)*ph,n:Number(x.paid_orders||0),d:x.day}));const path=pts.map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' ');const circles=pts.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="3" fill="#3478e5"><title>'+p.d+': '+p.n+' vendas</title></circle>').join('');const labels=pts.filter((p,i)=>i===0||i===pts.length-1||i%Math.ceil(pts.length/5)===0).map(p=>'<text x="'+p.x+'" y="'+(h-7)+'" text-anchor="middle" fill="#8290a2" font-size="10">'+String(p.d||"").slice(5,10)+'</text>').join('');root.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Vendas pagas por dia"><path d="'+path+'" fill="none" stroke="#3478e5" stroke-width="3" stroke-linecap="round"/>'+circles+labels+'</svg>';}
+function drawTopProducts(rows){const root=$("topProducts");if(!root)return;root.innerHTML=rows.length?rows.map((p,i)=>'<div class="top-product"><div><b>'+(i+1)+'. '+esc(p.title)+'</b><small>'+Number(p.units_sold||0)+' unidade(s)</small></div><b>'+money(p.revenue)+'</b></div>').join(''):'<div class="empty">Ainda não existem produtos vendidos.</div>';}
+async function loadData(){
+ const response=await fetch("/api/admin/stats",{credentials:"same-origin",cache:"no-store"});
+ const result=await response.json();
+ if(!response.ok)throw new Error(result.error||"Inicia sessão administrativa no BBR Pay.");
+ publicStats=result;renderAll();
+ $("recentSales").innerHTML='<div class="notice">Os dados individuais permanecem protegidos.</div>';
+ $("salesTable").innerHTML='<div class="notice">A consulta detalhada será disponibilizada após validação da sessão administrativa.</div>';
 }
-function renderSales(){
- const term=$("salesSearch").value.trim().toLocaleLowerCase("pt"),filter=$("salesFilter").value;
- const rows=allOrders.filter(o=>{
-  const client=o.profiles?.full_name||o.profiles?.email||o.buyer_id||"";
-  const products=(o.order_items||[]).map(i=>i.product_title||i.products?.title||"").join(" ");
-  const hay=[o.order_number,client,products,o.id].join(" ").toLocaleLowerCase("pt");
-  return(filter==="all"||o.status===filter)&&(!term||hay.includes(term));
- });
- $("salesTable").innerHTML=orderRows(rows);
-}
-function renderRecent(){$("recentSales").innerHTML=orderRows(allOrders.slice(0,6));}
-
-function drawSalesChart(rows){const root=$("salesChart");if(!root)return;if(!rows.length){root.innerHTML='<div class="empty">Ainda não existem vendas pagas neste período.</div>';return;}const w=640,h=190,l=34,b=28,ph=h-42,max=Math.max(1,...rows.map(x=>Number(x.paid_orders||0)));const pts=rows.map((x,i)=>({x:l+i*(w-l-12)/Math.max(1,rows.length-1),y:10+ph-(Number(x.paid_orders||0)/max)*ph,n:Number(x.paid_orders||0),d:x.day}));const path=pts.map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(' ');const circles=pts.map(p=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="3" fill="#3478e5"><title>'+p.d+': '+p.n+' vendas</title></circle>').join('');const labels=pts.filter((p,i)=>i===0||i===pts.length-1||i%Math.ceil(pts.length/5)===0).map(p=>'<text x="'+p.x+'" y="'+(h-7)+'" text-anchor="middle" fill="#8290a2" font-size="10">'+p.d.slice(5,10)+'</text>').join('');root.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="Vendas pagas por dia"><path d="'+path+'" fill="none" stroke="#3478e5" stroke-width="3" stroke-linecap="round"/>'+circles+labels+'</svg>';}
-function drawTopProducts(rows){const root=$("topProducts");if(!root)return;if(!rows.length){root.innerHTML='<div class="empty">Ainda não existem produtos vendidos com pagamento confirmado.</div>';return;}root.innerHTML=rows.map((p,i)=>'<div class="top-product"><div><b>'+(i+1)+'. '+esc(p.title)+'</b><small>'+Number(p.units_sold||0)+' unidade(s)</small></div><b>'+money(p.revenue)+'</b></div>').join('');}
-document.querySelectorAll("[data-page]").forEach(btn=>btn.onclick=()=>goPage(btn.dataset.page));$("menuToggle").onclick=()=>{$("mainSidebar").classList.toggle("open");$("sidebarBackdrop").classList.toggle("show");};$("sidebarBackdrop").onclick=()=>{$("mainSidebar").classList.remove("open");$("sidebarBackdrop").classList.remove("show");};
+document.querySelectorAll("[data-page]").forEach(btn=>btn.onclick=()=>goPage(btn.dataset.page));
+$("menuToggle").onclick=()=>{$("mainSidebar").classList.toggle("open");$("sidebarBackdrop").classList.toggle("show");};
+$("sidebarBackdrop").onclick=()=>{$("mainSidebar").classList.remove("open");$("sidebarBackdrop").classList.remove("show");};
 document.querySelectorAll("[data-goto]").forEach(btn=>btn.onclick=()=>goPage(btn.dataset.goto));
 function goPage(name){$("mainSidebar").classList.remove("open");$("sidebarBackdrop").classList.remove("show");document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===name));document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));$("pageTitle").textContent=({overview:"Dashboard",sales:"Vendas",finance:"Finanças",resources:"Integrações & APIs",reports:"Relatórios",marketing:"Marketing & recuperação",pages:"Páginas de vendas",offers:"Upsell & Order Bump",wallet:"Carteira & levantamentos",notifications:"Notificações",devices:"Webhooks & APIs",affiliates:"Afiliados",commissions:"Rede & Comissões",analytics:"Métricas analíticas",members:"Membros",students:"Alunos & Cursos",awards:"Premiações"})[name]||"BBR Pay";}
-$("salesSearch").oninput=renderSales;$("salesFilter").onchange=renderSales;$("chartRange").onchange=()=>drawSalesChart((publicStats?.sales_by_day||[]).slice(-Number($("chartRange").value)));
+$("chartRange").onchange=()=>drawSalesChart((publicStats?.sales_by_day||[]).slice(-Number($("chartRange").value)));
 $("refreshAll").onclick=$("salesRefresh").onclick=async()=>{try{await loadData();}catch(e){alert(e.message);}};
-$("exportCsv").onclick=()=>{
- const s=publicStats||{},daily=s.sales_by_day||[],top=s.top_products||[];
- const rows=[["RELATORIO BBR PAY"],["Gerado em",new Date().toLocaleString("pt-MZ")],[],["RESUMO"],["Indicador","Valor"],["Vendas registadas",s.total_orders||0],["Vendas pagas",s.paid_orders||0],["Vendas pendentes",s.pending_orders||0],["Vendas falhadas/canceladas",s.failed_orders||0],["Reembolsos",s.refunded_orders||0],["Receita confirmada MZN",s.paid_revenue||0],["Ticket medio MZN",s.average_ticket||0],["Clientes",s.total_customers||0],["Vendedores",s.total_sellers||0],[],["RECEITA DIARIA"],["Data","Vendas pagas","Receita confirmada MZN"],...daily.map(d=>[d.day,d.paid_orders||0,d.paid_revenue||0]),[],["PRODUTOS MAIS VENDIDOS"],["Produto","Unidades","Receita MZN"],...top.map(p=>[p.title,p.units_sold||0,p.revenue||0])];
- const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n");
- const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="bbr-pay-relatorio-agregado.csv";a.click();URL.revokeObjectURL(url);
-};
+$("exportCsv").onclick=()=>{const s=publicStats||{},rows=[["RELATORIO BBR PAY"],["Gerado em",new Date().toLocaleString("pt-MZ")],[],["Indicador","Valor"],["Vendas registadas",s.total_orders||0],["Vendas pagas",s.paid_orders||0],["Receita confirmada MZN",s.paid_revenue||0],["Clientes",s.total_customers||0],["Vendedores",s.total_sellers||0]];const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\n");const blob=new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="bbr-pay-relatorio.csv";a.click();URL.revokeObjectURL(url);};
 (async()=>{try{await loadData();}catch(e){$("recentSales").innerHTML='<div class="notice">'+esc(e.message)+'</div>';}})();
 </script>
 </body>
