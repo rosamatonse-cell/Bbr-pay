@@ -65,7 +65,7 @@ function branchName(value) {
 }
 function gitRef(value) {
   const ref = String(value || "main").trim();
-  if (!ref || ref.length > 200 || ref.startsWith("-") || ref.includes("..") || ref.includes("@{") || /\\s|~|\\^|:|\\?|\\*|\\[|\\]|\\\\/.test(ref)) {
+  if (!ref || ref.length > 200 || ref.startsWith("-") || ref.includes("..") || ref.includes("@{") || [...ref].some(ch => " ~^:?*[]\\".includes(ch))) {
     throw new Error("Referência Git inválida.");
   }
   return ref;
@@ -157,11 +157,11 @@ async function callTool(name, a = {}) {
       return gh("POST", root + "/git/refs", { ref:"refs/heads/" + branch, sha:ref.object.sha });
     }
     case "bbr_list_files": {
-      const branch = branchName(a.branch);
+      const branch = gitRef(a.branch || "main");
       return gh("GET", root + "/contents/" + (a.path ? repoPath(a.path) : "") + "?ref=" + encodeURIComponent(branch));
     }
     case "bbr_read_file": {
-      const branch = branchName(a.branch);
+      const branch = gitRef(a.branch || "main");
       const data = await gh("GET", root + "/contents/" + repoPath(a.path) + "?ref=" + encodeURIComponent(branch));
       if (data.encoding !== "base64" || !data.content) return data;
       return { path:data.path, sha:data.sha, content:Buffer.from(data.content.replace(/\n/g,""),"base64").toString("utf8") };
