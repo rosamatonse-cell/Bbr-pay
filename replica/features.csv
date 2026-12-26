@@ -1,0 +1,24 @@
+feature,area,priority,original,clone,notes
+Public product catalogue,Marketplace,must,yes,partial,Existing catalogue documented; verify filters and mobile states
+Product detail page,Marketplace,must,yes,partial,Confirm route and states in current frontend
+Buyer authentication,Accounts,must,yes,partial,Supabase Auth currently documented
+Buyer library,Delivery,must,yes,partial,Private signed downloads exist; verify buyer UI
+Seller application,Accounts,must,yes,yes,Documented in README; retest permissions
+Seller dashboard,Creator,must,yes,partial,Product list and moderation status documented
+Product editor and upload,Creator,must,yes,partial,Verify size/type validation and upload failures
+Product moderation,Admin,must,yes,yes,Approve/reject/revision with audit trail documented
+Affiliate product catalogue,Affiliates,must,yes,no,Build own implementation based on public behaviour
+Affiliate links and attribution,Affiliates,must,yes,no,Demo attribution only; idempotent click/order relation
+Affiliate dashboard,Affiliates,must,yes,partial,Public RatixPay affiliate page shows clicks/sales/commissions; Bbr UI needs verification
+Demo checkout,Orders,must,yes,no,Simulated only; no payment credentials or live processor
+Demo order receipt,Orders,must,yes,no,Show simulated status clearly
+Demo delivery lifecycle,Delivery,must,yes,partial,Existing delivery trigger described for paid orders; add isolated demo path
+Demo commission ledger,Finance,must,yes,no,Fictional MZN amounts only
+Admin overview,Admin,should,yes,partial,Existing admin dashboard documented
+Seller approval queue,Admin,should,yes,partial,Verify full UI and audit records
+Support ticket workflow,Support,should,yes,yes,Separate support permissions documented
+Demo reports and CSV export,Reporting,should,yes,partial,Ensure all exports are labelled simulated
+WhatsApp/email delivery integrations,Integrations,could,yes,no,Prototype notification templates only; no outbound messaging without explicit approval
+Real M-Pesa/e-Mola/card processing,Payments,skip,yes,skip,Excluded from teen-facing prototype; requires eligible operator and authorized provider integration
+Real wallet custody and payouts,Finance,skip,yes,skip,Excluded; never represent demo balances as withdrawable funds
+Native Android app,Mobile,could,yes,no,Consider PWA first; package only after web flows pass
